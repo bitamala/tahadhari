@@ -163,6 +163,7 @@ export default function App() {
 
   const set = (patch: Partial<Plan>) => setPlan((p) => ({ ...p, ...patch }));
   const risk = useMemo(() => (plan.home ? assess(plan.home) : null), [plan.home]);
+  const overall: Level = risk ? (risk.flood === 'high' || risk.slide === 'high' ? 'high' : risk.flood === 'medium' || risk.slide === 'medium' ? 'medium' : 'none') : 'none';
   const places = useMemo<SafePoint[]>(() => (plan.home ? safePoints(plan.home) : []), [plan.home]);
 
   const pickHome = (p: LatLon) => {
@@ -437,7 +438,15 @@ export default function App() {
               <h2>{t('riskTitle')}</h2>
               {listen(riskSpeech)}
             </div>
-            <Forecast t={t} lang={lang} home={plan.home} view="home" />
+            <section className={`verdict v-${overall}`}>
+              <span className="vicon">
+                <Icon d={overall === 'none' ? ICONS.house : ICONS.alert} />
+              </span>
+              <div>
+                <strong>{t(overall === 'high' ? 'verdictHigh' : overall === 'medium' ? 'verdictMedium' : 'verdictNone')}</strong>
+                <p>{t(overall === 'none' ? 'verdictNoneSub' : risk.flood === overall && risk.slide === overall ? 'verdictBoth' : risk.flood === overall ? 'verdictFlood' : 'verdictSlide')}</p>
+              </div>
+            </section>
             <div className="cards2">
               {levelBox('flood', risk.flood, [
                 risk.riverDist < 200 ? t('riverNear', { name: risk.riverName ?? t('unnamed'), d: round10(risk.riverDist) }) : t('noRiver'),
@@ -445,6 +454,18 @@ export default function App() {
               ])}
               {levelBox('slide', risk.slide, [t('slopeTxt', { s: Math.round(risk.slope) }), ...(risk.steepAbove ? [t('steepAbove')] : [])])}
             </div>
+            <section className="card todo">
+              <h3>{t('doTitle')}</h3>
+              <ol>
+                {(overall === 'none' ? (['doN1', 'doN2', 'doN3'] as const) : (['do1', 'do2', 'do3'] as const)).map((k, i) => (
+                  <li key={k}>
+                    <span>{i + 1}</span>
+                    {t(k)}
+                  </li>
+                ))}
+              </ol>
+            </section>
+            <Forecast t={t} lang={lang} home={plan.home} view="home" />
             <p className="caution">
               <Icon d={ICONS.alert} />
               {t('caution')}

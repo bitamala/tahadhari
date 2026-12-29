@@ -14,7 +14,7 @@ neighbourhood prepare before the rains, in three steps:
    a land title: the family can photograph each one and keep the copy on the
    phone, so it is not lost with the house.
 
-Live preview: https://preview-l7qn--tahadhari.amplify.app
+Live: https://tahadhari.amplify.app (preview: https://preview-l7qn--tahadhari.amplify.app)
 
 The first version covers the town of Uvira (South Kivu, DR Congo), in Swahili,
 French, Lingala and English.

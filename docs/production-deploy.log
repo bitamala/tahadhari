@@ -1,0 +1,16 @@
+  → Queued...
+  → In progress...
+  ✓ Migrations applied in 21s (2 applied)
+  ✓ Built in 13s
+  ✓ Deployed in 8.3s
+  ✓ Deployment succeeded! (45s)
+
+DeploymentID megwoqbn3v created in Environment production!
+  Visit:    https://tahadhari.amplify.app
+  Monitor:  https://us-east-2.console.aws.amazon.com/amplifygen3/apps/tahadhari/deployments/production/megwoqbn3v
+A new URL can take up to a minute to reach every edge location, so the first visitors may see intermittent errors. No action is needed.
+✓ Backend READY on branch production: 2 migrations applied (newest 20261229220819_create_alert_log); /health answers 200 after 1s
+✓ https://tahadhari.amplify.app answers 200 after 3s
+Warning: Security lint NOT run: row level security on the migrated tables was not checked.
+  Why: The lint runs psql in the local backend image, and this machine has no verified one. Set AWS_AMPLIFY_LINT_PULL=1 to let a deploy pull it, or set AWS_AMPLIFY_PSQL_BIN to a psql 16+ on this machine.
+  Run it: aws amplifygen3 db lint --env production

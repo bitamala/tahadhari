@@ -62,10 +62,15 @@ p { line-height: 1.55; margin: 0 0 12px; overflow-wrap: anywhere; }
 .facts { list-style: none; padding: 0; margin: 16px 0 0; display: grid; gap: 12px; }
 .facts li { display: flex; gap: 12px; align-items: flex-start; background: var(--card); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); padding: 16px; line-height: 1.45; }
 .facts svg { flex: none; color: var(--orange); margin-top: 1px; }
-.how { list-style: none; padding: 0; margin: 16px 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.how li { display: flex; align-items: center; gap: 10px; padding: 14px; border-radius: 20px; background: #eeeef6; color: var(--marine); min-width: 0; overflow-wrap: anywhere; }
-.how span { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--marine); color: #fff; font-weight: 800; font-size: 0.9rem; }
-.how svg { flex: none; }
+.howcard h2 { margin: 0 0 6px; font-size: 1.15rem; color: var(--marine); }
+.how { list-style: none; padding: 0; margin: 0; }
+.how li { position: relative; display: flex; align-items: flex-start; gap: 14px; padding: 12px 0; color: var(--marine); }
+.how li:not(:last-child)::before { content: ''; position: absolute; left: 17px; top: 48px; bottom: -12px; width: 2px; background: var(--line); }
+.how .num { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--amber); color: var(--marine); font-family: Figtree, sans-serif; font-weight: 800; font-size: 1rem; position: relative; z-index: 1; }
+.how div { flex: 1; min-width: 0; }
+.how strong { display: block; font-family: Figtree, sans-serif; font-size: 1.05rem; line-height: 1.3; padding-top: 6px; }
+.how p { margin: 2px 0 0; color: var(--soft); font-size: 0.93rem; line-height: 1.4; }
+.how svg { flex: none; margin-top: 7px; color: var(--blue); }
 
 /* Buttons */
 .btn { font-size: 1rem; font-weight: 800; min-height: 52px; padding: 12px 20px; border-radius: 999px; border: 1.5px solid var(--marine); background: #fff; color: var(--marine); cursor: pointer; line-height: 1.2; }
@@ -163,6 +168,36 @@ footer .by { display: inline-block; padding: 8px 14px; border-radius: 999px; bac
 .tabs button.on { color: var(--marine); box-shadow: inset 0 3px 0 var(--amber); }
 .tabs button:disabled { opacity: 0.4; cursor: default; }
 
+.where { font-size: 0.75rem; font-weight: 700; color: var(--soft); }
+.where.on { color: var(--none); }
+.account { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }
+.account h4 { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; font-family: Figtree, sans-serif; font-size: 1.02rem; font-weight: 800; color: var(--marine); }
+.account h4 svg { color: var(--blue); flex: none; }
+.account label { display: block; font-weight: 700; margin: 0 0 12px; color: var(--marine); }
+.account label.check { display: flex; font-weight: 600; }
+.account input[type='password'] { display: block; width: 100%; margin-top: 6px; font: inherit; font-size: 1.05rem; min-height: 50px; padding: 12px 14px; border-radius: 14px; border: 1.5px solid var(--line); background: #f9f9fc; color: var(--ink); }
+.accrow { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.accrow .btn { flex: 1 1 180px; }
+.who { font-weight: 800; color: var(--marine); margin-bottom: 10px; }
+.fine { color: var(--none); font-weight: 700; margin: 12px 0 0; }
+.account .note { margin: 12px 0 0; }
+
+.person { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 8px; padding: 10px 0; border-top: 1px solid var(--line); }
+.person input { margin-top: 0 !important; }
+.person .link { grid-column: 1 / -1; justify-self: start; padding: 0; min-height: 32px; font-size: 0.88rem; }
+.person + .btn, .hint + .btn { margin-top: 8px; }
+.sec svg { color: var(--orange); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.chipbtn { font: inherit; font-weight: 700; min-height: 44px; padding: 8px 16px; border-radius: 999px; border: 1.5px solid var(--line); background: #fff; color: var(--marine); cursor: pointer; }
+.chipbtn.on { background: var(--marine); border-color: var(--marine); color: #fff; }
+blockquote { margin: 0 0 14px; padding: 14px 16px; border-radius: 16px 16px 16px 4px; background: #eeeef6; color: var(--ink); line-height: 1.5; }
+.wide { display: flex; align-items: center; justify-content: center; width: 100%; text-decoration: none; text-align: center; margin-bottom: 10px; }
+a.btn { text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+.people { list-style: none; padding: 0; margin: 4px 0 12px; }
+.people li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); }
+.people span { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; color: var(--marine); }
+.people small { color: var(--soft); }
+
 /* --- Phone polish --- */
 main > * { animation: rise 0.28s ease-out both; }
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
@@ -234,7 +269,7 @@ main > * { animation: rise 0.28s ease-out both; }
   .grid3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; align-items: end; }
   .grid3 label { font-size: 0.9rem; }
   .facts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .how { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
   .row { max-width: 520px; }
 }
 
@@ -255,7 +290,11 @@ main > * { animation: rise 0.28s ease-out both; }
   .hero { padding: 44px 48px; position: relative; overflow: hidden; }
   .hero > :not(.art) { position: relative; max-width: 58%; }
   .art { position: absolute; right: 0; top: 0; bottom: 0; width: 42%; height: 100%; margin: 0; border-radius: 0; }
-  .facts, .how { margin-top: 20px; gap: 16px; }
+  .facts { margin-top: 20px; gap: 16px; }
+  .how { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+  .how li { flex-direction: column; gap: 8px; padding: 6px 0; }
+  .how li:not(:last-child)::before { left: 48px; right: -8px; top: 23px; bottom: auto; width: auto; height: 2px; }
+  .how svg { display: none; }
   .split { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 8px 32px; align-items: start; }
   .s-map { grid-column: 1; grid-row: 1 / span 2; }
   .s-head { grid-column: 2; grid-row: 1; padding-top: 6px; }

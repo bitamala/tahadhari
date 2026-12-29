@@ -4,3 +4,6 @@ node_modules/
 .amplify/
 dist/
 scripts/.elevation-cache.json
+
+.secrets/
+/amplify.local.json

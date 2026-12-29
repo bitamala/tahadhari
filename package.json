@@ -11,6 +11,10 @@
     "data": "node scripts/fetch-data.mjs"
   },
   "dependencies": {
+    "@aws-amplifygen3/auth-js": "^1.0.0",
+    "@aws-amplifygen3/backend-client-js": "^1.0.0",
+    "@aws-amplifygen3/db-js": "^1.0.0",
+    "@aws-amplifygen3/postgrest-js": "^1.0.0",
     "@fontsource/figtree": "^6.0.0",
     "@fontsource/plus-jakarta-sans": "^6.0.1",
     "leaflet": "^1.9.4",

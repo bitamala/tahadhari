@@ -1,10 +1,23 @@
 {
-  // Amplify Gen 3 app settings. Tahadhari is a static site: nothing runs on a server.
+  // Amplify Gen 3 app settings. The site is static; the backend holds only
+  // optional accounts and encrypted copies of papers.
   "name": "tahadhari",
+  "env": {
+    "production": {},
+    "preview": {}
+  },
   "deploy": {
     "install": "npm ci",
     "build": "npm run build",
     "output_directory": "dist"
   },
-  "spa_fallback": "/index.html"
+  "spa_fallback": "/index.html",
+  "backend": {
+    "auth": {
+      "appName": "Tahadhari",
+      "emailAndPassword": {
+        "enabled": true
+      }
+    }
+  }
 }

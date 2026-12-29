@@ -21,9 +21,19 @@ French, Lingala and English.
 
 ## Design choices
 
-- **Nothing leaves the phone.** No account, no server, no analytics. The plan
-  and the paper copies are kept in the browser's own storage and can be erased
-  in two touches.
+- **The phone first.** The plan never leaves the phone. Paper copies stay on
+  the phone too, unless the person opens an account and turns syncing on.
+- **Optional account: a phone number and a passcode.** Syncing is the person's
+  choice and can be switched off at any time. Copies are encrypted in the
+  browser (AES-GCM) with a key made from the passcode, so the backend stores
+  only unreadable bytes. The passcode itself is never sent: a separate value
+  derived from it signs in.
+- **Alert relatives and friends.** The plan holds up to 5 phone numbers. One
+  button opens the phone's own SMS app with a ready message ("we are leaving
+  for …" or "we have arrived at …") addressed to all of them; WhatsApp and the
+  phone's share menu are offered too. The app has no SMS gateway: the message
+  goes from the person's own phone, so it works without the Internet and
+  costs nothing to run.
 - **Works without a network.** The app, its rivers, its elevation grid and the
   map tiles already seen are kept on the phone by a service worker.
 - **A website, not an app to install.** It opens in any browser, on a phone or
@@ -60,8 +70,12 @@ its own place.
 
 - OpenStreetMap is incomplete in Uvira: some streams, drains and public places
   are missing, so some homes get places that are far away.
-- Paper copies are not encrypted, are lost if the phone is lost or its browser
-  data is cleared, and do not replace the originals.
+- Paper copies on the phone itself are not encrypted, and do not replace the
+  originals. Without an account they are lost with the phone.
+- The phone number of an account is not checked by SMS, and a forgotten
+  passcode cannot be reset: the online copies then stay locked for good.
+- A short passcode is weak protection if the database were ever stolen; a
+  longer one is safer.
 - The Swahili and Lingala texts still need review by native speakers.
 - Spoken reading depends on the phone's own voices: few phones have a
   Swahili voice and none has a Lingala one, so recorded audio is still needed.
@@ -79,8 +93,10 @@ Requires Node.js 22 or later.
 
 ## Deployment
 
-The app is a static site for AWS Amplify (Gen 3); `amplify.jsonc` holds the
-build settings. With AWS credentials:
+The site is static and runs on AWS Amplify (Gen 3). The Amplify backend holds
+the optional accounts and one table of encrypted copies
+(`migrations/`), protected by row level security so that each account reads
+only its own rows. `amplify.jsonc` holds the settings. With AWS credentials:
 
 ```bash
 aws amplifygen3 create --name tahadhari

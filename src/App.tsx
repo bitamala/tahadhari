@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import MapView from './MapView';
 import Papers from './Papers';
 import { clearPapers } from './paperStore';
+import { leave, normalisePhone } from './cloud';
 import { LANGS, firstLang, translator, type Key, type Lang } from './i18n';
 import { assess, inArea, safePoints, type Level, type SafePoint } from './risk';
 import type { LatLon } from './geo';
@@ -18,6 +19,7 @@ interface Plan {
   whoHelp: string;
   whoPapers: string;
   contact: string;
+  contacts: { name: string; phone: string }[];
   phone: string;
   bag: boolean[];
   saved: boolean;
@@ -33,6 +35,7 @@ const EMPTY: Plan = {
   whoHelp: '',
   whoPapers: '',
   contact: '',
+  contacts: [],
   phone: '',
   bag: [false, false, false, false, false, false],
   saved: false,
@@ -42,7 +45,11 @@ const STORE = 'tahadhari.plan.v1';
 function load(): Plan {
   try {
     const raw = localStorage.getItem(STORE);
-    return raw ? { ...EMPTY, ...JSON.parse(raw) } : EMPTY;
+    if (!raw) return EMPTY;
+    const p: Plan = { ...EMPTY, ...JSON.parse(raw) };
+    // Plans saved before several people could be alerted had one contact.
+    if (!p.contacts.length && (p.contact || p.phone)) p.contacts = [{ name: p.contact, phone: p.phone }];
+    return p;
   } catch {
     return EMPTY;
   }
@@ -65,6 +72,7 @@ const ICONS = {
   list: 'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01',
   speaker: 'M4 10v4h4l5 4V6L8 10ZM16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11',
   stop: 'M7 7h10v10H7Z',
+  bell: 'M6 16V11a6 6 0 0 1 12 0v5l2 2H4ZM10 21h4',
   target: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM12 2v3M12 19v3M2 12h3M19 12h3',
   check: 'M5 12.5 10 17l9-10',
   bag: 'M6 8h12l1 12H5ZM9 8V6a3 3 0 0 1 6 0v2',
@@ -119,6 +127,7 @@ export default function App() {
   const [note, setNote] = useState<Key | null>(null);
   const [eraseArmed, setEraseArmed] = useState(false);
   const [papersVersion, setPapersVersion] = useState(0);
+  const [alertKind, setAlertKind] = useState<'leaving' | 'arrived'>('leaving');
   const t = useMemo(() => translator(lang), [lang]);
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
   const [speaking, setSpeaking] = useState(false);
@@ -164,7 +173,8 @@ export default function App() {
   const erase = () => {
     if (!eraseArmed) return setEraseArmed(true);
     localStorage.removeItem(STORE);
-    clearPapers().then(() => setPapersVersion((v) => v + 1));
+    // Copies on this phone go; copies already saved online stay in the account.
+    Promise.all([clearPapers(), leave()]).then(() => setPapersVersion((v) => v + 1));
     setPlan(EMPTY);
     setEraseArmed(false);
     setStep('welcome');
@@ -223,6 +233,21 @@ export default function App() {
 
   const go = (id: Step) => setStep(id === 'plan' && plan.saved ? 'summary' : id);
   const isOn = (id: Step) => id === step || (id === 'plan' && step === 'summary');
+  const setContact = (i: number, patch: Partial<{ name: string; phone: string }>) =>
+    set({ contacts: plan.contacts.map((c, j) => (j === i ? { ...c, ...patch } : c)) });
+  // People with a usable number, written with the country code.
+  const people = plan.contacts
+    .map((c) => ({ name: c.name.trim(), phone: normalisePhone(c.phone) ?? '' }))
+    .filter((c) => c.phone)
+    .slice(0, 5);
+  const place = plan.safe?.name ?? t('aSafePlace');
+  const alertText = t(alertKind === 'leaving' ? 'msgLeavingText' : 'msgArrivedText', { place });
+  // WhatsApp and other apps also get a map link to the place; an SMS stays short.
+  const alertLong = plan.safe?.pos ? `${alertText} https://www.openstreetmap.org/?mlat=${plan.safe.pos[0]}&mlon=${plan.safe.pos[1]}#map=17/${plan.safe.pos[0]}/${plan.safe.pos[1]}` : alertText;
+  const numbers = people.map((c) => `+${c.phone}`).join(',');
+  const smsLink = /iPhone|iPad|iPod/.test(navigator.userAgent)
+    ? `sms:/open?addresses=${numbers}&body=${encodeURIComponent(alertText)}`
+    : `sms:${numbers}?body=${encodeURIComponent(alertText)}`;
   const stepIdx = tabs.findIndex((s) => isOn(s.id));
   const riskSpeech = risk
     ? [
@@ -240,7 +265,6 @@ export default function App() {
     plan.whoChildren ? `${plan.whoChildren} ${t('takesChildren')}.` : '',
     plan.whoHelp ? `${plan.whoHelp} ${t('helps')}.` : '',
     plan.whoPapers ? `${plan.whoPapers} ${t('takesPapers')}.` : '',
-    plan.contact ? `${t('call')} ${plan.contact}.` : '',
   ].join(' ');
 
   return (
@@ -324,15 +348,21 @@ export default function App() {
                 {t('area')}
               </li>
             </ul>
-            <ol className="how">
-              {tabs.map((s, i) => (
-                <li key={s.id}>
-                  <span>{i + 1}</span>
-                  <Icon d={ICONS[s.icon]} />
-                  <strong>{t(s.label)}</strong>
-                </li>
-              ))}
-            </ol>
+            <section className="card howcard">
+              <h2>{t('howTitle')}</h2>
+              <ol className="how">
+                {tabs.map((s, i) => (
+                  <li key={s.id}>
+                    <span className="num">{i + 1}</span>
+                    <div>
+                      <strong>{t(s.label)}</strong>
+                      <p>{t(`how_${s.id}` as Key)}</p>
+                    </div>
+                    <Icon d={ICONS[s.icon]} />
+                  </li>
+                ))}
+              </ol>
+            </section>
           </>
         )}
 
@@ -476,16 +506,23 @@ export default function App() {
                 <section className="card">
                   <h3 className="sec">
                     <Icon d={ICONS.phone} />
-                    {t('call')}
+                    {t('alertPeople')}
                   </h3>
-                  <label>
-                    {t('contact')}
-                    <input type="text" maxLength={40} placeholder={t('nameHint')} value={plan.contact} onChange={(e) => set({ contact: e.target.value })} />
-                  </label>
-                  <label>
-                    {t('phone')}
-                    <input type="tel" inputMode="tel" maxLength={20} value={plan.phone} onChange={(e) => set({ phone: e.target.value })} />
-                  </label>
+                  <p className="hint">{t('alertPeopleHint')}</p>
+                  {plan.contacts.map((c, i) => (
+                    <div className="person" key={i}>
+                      <input type="text" maxLength={40} aria-label={t('personName')} placeholder={t('personName')} value={c.name} onChange={(e) => setContact(i, { name: e.target.value })} />
+                      <input type="tel" inputMode="tel" maxLength={20} aria-label={t('phone')} placeholder="+243…" value={c.phone} onChange={(e) => setContact(i, { phone: e.target.value })} />
+                      <button type="button" className="link" onClick={() => set({ contacts: plan.contacts.filter((_, j) => j !== i) })}>
+                        {t('remove')}
+                      </button>
+                    </div>
+                  ))}
+                  {plan.contacts.length < 5 && (
+                    <button type="button" className="btn small" onClick={() => set({ contacts: [...plan.contacts, { name: '', phone: '' }] })}>
+                      {t('addPerson')}
+                    </button>
+                  )}
                 </section>
                 <fieldset className="card">
                   <legend>
@@ -547,7 +584,7 @@ export default function App() {
                 </section>
               </div>
               <div>
-                {(plan.whoChildren || plan.whoHelp || plan.whoPapers || plan.contact) && (
+                {(plan.whoChildren || plan.whoHelp || plan.whoPapers) && (
                   <section className="card">
                     <h3>{t('roles')}</h3>
                     <ul className="list">
@@ -566,11 +603,6 @@ export default function App() {
                           <b>{plan.whoPapers}</b> {t('takesPapers')}
                         </li>
                       )}
-                      {plan.contact && (
-                        <li>
-                          {t('call')} <b>{plan.contact}</b> {plan.phone}
-                        </li>
-                      )}
                     </ul>
                   </section>
                 )}
@@ -586,6 +618,48 @@ export default function App() {
                 </section>
               </div>
             </div>
+            <section className="card alert noprint">
+              <h3 className="sec">
+                <Icon d={ICONS.bell} />
+                {t('alertTitle')}
+              </h3>
+              <p className="hint">{t('alertHint')}</p>
+              <div className="chips" role="group">
+                {(['leaving', 'arrived'] as const).map((k) => (
+                  <button key={k} type="button" className={alertKind === k ? 'chipbtn on' : 'chipbtn'} aria-pressed={alertKind === k} onClick={() => setAlertKind(k)}>
+                    {t(k === 'leaving' ? 'msgLeaving' : 'msgArrived')}
+                  </button>
+                ))}
+              </div>
+              <blockquote>{alertText}</blockquote>
+              {people.length > 0 ? (
+                <>
+                  <a className="btn primary wide" href={smsLink}>
+                    {t('smsAll', { n: people.length })}
+                  </a>
+                  <ul className="people">
+                    {people.map((c) => (
+                      <li key={c.phone}>
+                        <span>
+                          <b>{c.name || `+${c.phone}`}</b>
+                          {c.name && <small>+{c.phone}</small>}
+                        </span>
+                        <a className="btn small" href={`https://wa.me/${c.phone}?text=${encodeURIComponent(alertLong)}`} target="_blank" rel="noreferrer">
+                          WhatsApp
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              ) : (
+                <p className="note">{t('noPeople')}</p>
+              )}
+              {'share' in navigator && (
+                <button type="button" className="btn wide" onClick={() => navigator.share({ text: alertLong }).catch(() => {})}>
+                  {t('otherApp')}
+                </button>
+              )}
+            </section>
             <Papers t={t} editable={false} version={papersVersion} />
             <p className="caution">
               <Icon d={ICONS.alert} />

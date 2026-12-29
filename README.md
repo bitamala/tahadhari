@@ -37,6 +37,12 @@ French, Lingala and English.
 - **Automatic location.** When the map opens, the browser asks for the
   position by itself and places the house; the person can always correct it by
   touching the map. The position never leaves the phone.
+- **Rain and wind forecast.** Three days for Uvira from Open-Meteo, with the
+  rain steps ClimateCheck uses (30 mm a day = watch, 50 = alert, 100 = very
+  high; wind steps are assumptions). A warning invites the family to reread
+  the plan and alert relatives. One fixed point is asked for the whole town,
+  so the house's position stays on the phone. The last forecast is kept for
+  offline use; one older than 12 hours is marked old and raises no warning.
 - **Works without a network.** The app, its rivers, its elevation grid and the
   map tiles already seen are kept on the phone by a service worker.
 - **A website, not an app to install.** It opens in any browser, on a phone or

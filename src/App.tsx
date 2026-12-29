@@ -3,6 +3,7 @@ import MapView from './MapView';
 import Papers from './Papers';
 import { clearPapers } from './paperStore';
 import { leave, normalisePhone } from './cloud';
+import Forecast from './Forecast';
 import { LANGS, firstLang, translator, type Key, type Lang } from './i18n';
 import { assess, inArea, safePoints, type Level, type SafePoint } from './risk';
 import type { LatLon } from './geo';
@@ -422,6 +423,7 @@ export default function App() {
               <h2>{t('riskTitle')}</h2>
               {listen(riskSpeech)}
             </div>
+            <Forecast t={t} lang={lang} />
             <div className="cards2">
               {levelBox('flood', risk.flood, [
                 risk.riverDist < 200 ? t('riverNear', { name: risk.riverName ?? t('unnamed'), d: round10(risk.riverDist) }) : t('noRiver'),
@@ -578,6 +580,7 @@ export default function App() {
               <h2>{t('ourPlan')}</h2>
               {listen(planSpeech)}
             </div>
+            <Forecast t={t} lang={lang} onAlert={() => document.querySelector('.alert')?.scrollIntoView({ behavior: 'smooth' })} />
             <div className="cards2">
               <div>
                 <section className="card go">

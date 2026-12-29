@@ -11,10 +11,10 @@ export const LANGS: { code: Lang; label: string }[] = [
 type Text = Record<Lang, string>;
 const T = {
   tagline: {
-    en: 'Prepare your household before the water comes.',
-    fr: "Préparez votre famille avant que l'eau n'arrive.",
-    sw: 'Tayarisha familia yako kabla maji hayajafika.',
-    ln: 'Bongisá libota na yo liboso mái eya.',
+    en: 'Prepare your household before the flood comes.',
+    fr: "Préparez votre famille avant que l'inondation n'arrive.",
+    sw: 'Tayarisha familia yako kabla mafuriko hayajafika.',
+    ln: 'Bongisá libota na yo liboso mpela eya.',
   },
   intro: {
     en: 'In three steps: the risk for your home, a place to go, and a plan your whole family knows.',

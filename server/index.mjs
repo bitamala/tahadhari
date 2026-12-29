@@ -127,7 +127,7 @@ async function metPlace(p) {
   }
   return {
     ...p,
-    days: [...days.values()].slice(0, 4).map((d) => ({ date: d.date, rain: Math.round(d.rain * 10) / 10, gust: Math.round(d.gust), tmax: Math.round(d.tmax), tmin: Math.round(d.tmin), chance: null, level: level(d.rain, d.gust) })),
+    days: [...days.values()].slice(0, 7).map((d) => ({ date: d.date, rain: Math.round(d.rain * 10) / 10, gust: Math.round(d.gust), tmax: Math.round(d.tmax), tmin: Math.round(d.tmin), chance: null, level: level(d.rain, d.gust) })),
   };
 }
 

@@ -100,9 +100,10 @@ export default function Forecast({ t, lang, home, view, onAlert }: Props) {
   }
 
   const place = data ? nearest(data, home) : null;
-  const days = place?.days.filter((d) => d.date >= today).slice(0, 3) ?? [];
-  // Only a recent forecast may warn: an old one is shown, marked as old.
-  const worst = old ? undefined : [...days].sort((a, b) => b.level - a.level)[0];
+  const days = place?.days.filter((d) => d.date >= today).slice(0, 7) ?? [];
+  // Only a recent forecast may warn, and only for the next three days: further
+  // days are shown but are too uncertain to raise a warning.
+  const worst = old ? undefined : [...days.slice(0, 3)].sort((a, b) => b.level - a.level)[0];
 
   return (
     <section className="card forecast">
@@ -139,6 +140,7 @@ export default function Forecast({ t, lang, home, view, onAlert }: Props) {
             ))}
           </ul>
           {foot}
+          <p className="fcfoot">{t('fcWeek')}</p>
           <p className="fcfoot">{t('fcCaution')}</p>
         </>
       )}

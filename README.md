@@ -45,7 +45,7 @@ French, Lingala and English.
   `aws amplifygen3 var set <NAME> --secret`.
 - **Climate block and forecast.** Rain, wind and temperature for the three
   communes of Uvira (Kalundu, Kavimvira, Mulongwe): today and tomorrow on the
-  welcome screen, three days for the commune of the house on the risk screen
+  welcome screen, seven days for the commune of the house on the risk screen
   and the plan. First source: MET Norway, read by the app's server
   (`/api/weather`, which names itself and keeps a copy for an hour, as MET
   asks). Second source when the server does not answer: Open-Meteo. Rain

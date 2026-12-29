@@ -36,7 +36,7 @@ const PLACES = [
   { name: 'Kavimvira', lat: -3.35, lon: 29.148 },
   { name: 'Mulongwe', lat: -3.395, lon: 29.138 },
 ];
-const STORE = 'tahadhari.weather.v2';
+const STORE = 'tahadhari.weather.v3';
 /** A forecast older than this is shown as old and raises no warning. */
 export const STALE = 12 * 3600 * 1000;
 const REFRESH = 3600 * 1000;
@@ -66,7 +66,7 @@ async function fromServer(): Promise<Weather | null> {
 async function fromOpenMeteo(): Promise<Weather | null> {
   const url =
     `https://api.open-meteo.com/v1/forecast?latitude=${PLACES.map((p) => p.lat).join(',')}&longitude=${PLACES.map((p) => p.lon).join(',')}` +
-    '&daily=precipitation_sum,precipitation_probability_max,wind_gusts_10m_max,temperature_2m_max,temperature_2m_min&wind_speed_unit=kmh&timezone=Africa%2FLubumbashi&forecast_days=4';
+    '&daily=precipitation_sum,precipitation_probability_max,wind_gusts_10m_max,temperature_2m_max,temperature_2m_min&wind_speed_unit=kmh&timezone=Africa%2FLubumbashi&forecast_days=7';
   const res = await fetch(url);
   if (!res.ok) return null;
   const all = (await res.json()) as { daily: Record<string, (number | string | null)[]> }[];

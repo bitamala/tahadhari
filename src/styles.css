@@ -229,6 +229,23 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; justif
 .cclinks .btn { flex: 1 1 150px; }
 @media (min-width: 700px) { .communes { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
+/* Climat block: dark, as the climate block of GovCheck. */
+.climat { background: var(--marine); border-color: var(--marine); color: rgba(255, 255, 255, 0.82); }
+.climat h2.sec { color: #fff; }
+.climat h2.sec svg { color: var(--amber); }
+.climat .commune { background: rgba(255, 255, 255, 0.07); border-color: rgba(255, 255, 255, 0.14); }
+.climat .commune h3 { color: #fff; }
+.climat .commune p { border-top-color: rgba(255, 255, 255, 0.14); }
+.climat .commune small, .climat .commune span { color: rgba(255, 255, 255, 0.72); }
+.climat .commune strong { color: #8be0b6; }
+.climat .commune strong.l1 { color: #ffd27a; }
+.climat .commune strong.l2, .climat .commune strong.l3 { color: #ffa98a; }
+.climat .fcfoot, .climat .hint { color: rgba(255, 255, 255, 0.7); }
+.climat .link { color: #fff; }
+.climat .btn { background: transparent; border-color: rgba(255, 255, 255, 0.55); color: #fff; }
+.climat .btn.primary { background: var(--amber); border-color: var(--amber); color: var(--marine); }
+.climat .btn:focus-visible, .climat .link:focus-visible { outline-color: #fff; }
+
 /* Type as on GovCheck: text Plus Jakarta Sans 500, labels 700, titles and
    buttons 700 (Figtree), small buttons 600, footer text 400. */
 body { font-size: 17px; }

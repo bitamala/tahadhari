@@ -500,6 +500,12 @@ const T = {
     sw: 'Vitufe hivi vitatu vinafungua ClimateCheck, huduma ya tahadhari ya CERC. Vinahitaji mtandao.',
     ln: 'Ba bouton oyo misato efungolaka ClimateCheck, mosala ya bikebisi ya CERC. Esengeli Internet.',
   },
+  fcWeek: {
+    en: 'Seven days. The further the day, the less sure the forecast.',
+    fr: "Sept jours. Plus le jour est loin, moins la prévision est sûre.",
+    sw: 'Siku saba. Kadiri siku inavyokuwa mbali, ndivyo utabiri unavyopungua uhakika.',
+    ln: 'Mikolo nsambo. Soki mokolo ezali mosika, bisakoli ezali ya solo mingi te.',
+  },
   language: { en: 'Language', fr: 'Langue', sw: 'Lugha', ln: 'Lokota' },
 } satisfies Record<string, Text>;
 

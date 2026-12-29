@@ -86,6 +86,21 @@ export default function App() {
     speechSynthesis.addEventListener('voiceschanged', read);
     return () => speechSynthesis.removeEventListener('voiceschanged', read);
   }, []);
+  // "Add to home screen": the browser offers it when the app can be installed.
+  const [installer, setInstaller] = useState<(Event & { prompt: () => Promise<void> }) | null>(null);
+  useEffect(() => {
+    const keep = (e: Event) => {
+      e.preventDefault();
+      setInstaller(e as Event & { prompt: () => Promise<void> });
+    };
+    const done = () => setInstaller(null);
+    window.addEventListener('beforeinstallprompt', keep);
+    window.addEventListener('appinstalled', done);
+    return () => {
+      window.removeEventListener('beforeinstallprompt', keep);
+      window.removeEventListener('appinstalled', done);
+    };
+  }, []);
   const voice = useMemo(() => voices.find((v) => v.lang.toLowerCase().startsWith(lang)) ?? null, [voices, lang]);
 
   useEffect(() => {
@@ -201,6 +216,11 @@ export default function App() {
               {plan.saved && (
                 <button className="btn" onClick={() => setStep('summary')}>
                   {t('seePlan')}
+                </button>
+              )}
+              {installer && (
+                <button className="btn" onClick={() => installer.prompt().then(() => setInstaller(null))}>
+                  {t('install')}
                 </button>
               )}
             </section>

@@ -19,6 +19,9 @@ French, Lingala and English.
   is kept in the browser's own storage and can be erased in two touches.
 - **Works without a network.** The app, its rivers, its elevation grid and the
   map tiles already seen are kept on the phone by a service worker.
+- **Web app and phone app in one.** It runs in any browser, and on a phone it
+  installs to the home screen and opens full-screen like an app, with no
+  app store.
 - **Built for a small phone.** Checked at 360 px wide: large touch targets, a
   bottom tab bar, no sideways scrolling.
 - **Listen.** Where the phone has a voice for the chosen language, a button

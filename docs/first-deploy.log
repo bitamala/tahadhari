@@ -1,0 +1,16 @@
+$ aws amplifygen3 deploy   # environment: preview
+Deploying to App "tahadhari"
+→ Uploading files
+✓ Files uploaded in 2.2s
+
+DeploymentID o1wqrly15u created in Environment preview!
+  Visit:    https://preview-l7qn--tahadhari.amplify.app
+  Monitor:  https://us-east-2.console.aws.amazon.com/amplifygen3/apps/tahadhari/deployments/preview/o1wqrly15u
+  → In progress...
+  ✓ Built in 7.5s
+  ✓ Deployed in 1.0s
+  ✓ Deployment succeeded! (10s)
+✓ https://preview-l7qn--tahadhari.amplify.app answers 200 after 1s
+The change reaches all visitors in about 5 to 10 seconds.
+exit: 0
+2026-12-29T21:42:26Z

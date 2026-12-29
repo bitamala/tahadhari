@@ -10,13 +10,20 @@ neighbourhood prepare before the rains, in three steps:
 3. **A family plan.** Who takes the children, who takes the papers, whom to
    call, what is in the bag by the door, and the signs that mean "leave now".
 
+4. **Copies of the family's papers (optional).** A birth certificate, a diploma,
+   a land title: the family can photograph each one and keep the copy on the
+   phone, so it is not lost with the house.
+
+Live preview: https://preview-l7qn--tahadhari.amplify.app
+
 The first version covers the town of Uvira (South Kivu, DR Congo), in Swahili,
 French, Lingala and English.
 
 ## Design choices
 
 - **Nothing leaves the phone.** No account, no server, no analytics. The plan
-  is kept in the browser's own storage and can be erased in two touches.
+  and the paper copies are kept in the browser's own storage and can be erased
+  in two touches.
 - **Works without a network.** The app, its rivers, its elevation grid and the
   map tiles already seen are kept on the phone by a service worker.
 - **A website, not an app to install.** It opens in any browser, on a phone or
@@ -53,6 +60,8 @@ its own place.
 
 - OpenStreetMap is incomplete in Uvira: some streams, drains and public places
   are missing, so some homes get places that are far away.
+- Paper copies are not encrypted, are lost if the phone is lost or its browser
+  data is cleared, and do not replace the originals.
 - The Swahili and Lingala texts still need review by native speakers.
 - Spoken reading depends on the phone's own voices: few phones have a
   Swahili voice and none has a Lingala one, so recorded audio is still needed.
@@ -75,8 +84,10 @@ build settings. With AWS credentials:
 
 ```bash
 aws amplifygen3 create --name tahadhari
-aws amplifygen3 deploy
+aws amplifygen3 deploy            # preview environment
 ```
+
+The log of the first deployment is in [`docs/first-deploy.log`](docs/first-deploy.log).
 
 ## Built with the Amplify skill
 

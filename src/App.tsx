@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import MapView from './MapView';
+import Papers from './Papers';
+import { clearPapers } from './paperStore';
 import { LANGS, firstLang, translator, type Key, type Lang } from './i18n';
 import { assess, inArea, safePoints, type Level, type SafePoint } from './risk';
 import type { LatLon } from './geo';
@@ -116,6 +118,7 @@ export default function App() {
   const [step, setStep] = useState<Step>(() => (load().saved ? 'summary' : 'welcome'));
   const [note, setNote] = useState<Key | null>(null);
   const [eraseArmed, setEraseArmed] = useState(false);
+  const [papersVersion, setPapersVersion] = useState(0);
   const t = useMemo(() => translator(lang), [lang]);
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
   const [speaking, setSpeaking] = useState(false);
@@ -161,6 +164,7 @@ export default function App() {
   const erase = () => {
     if (!eraseArmed) return setEraseArmed(true);
     localStorage.removeItem(STORE);
+    clearPapers().then(() => setPapersVersion((v) => v + 1));
     setPlan(EMPTY);
     setEraseArmed(false);
     setStep('welcome');
@@ -497,6 +501,7 @@ export default function App() {
                 </fieldset>
               </div>
             </div>
+            <Papers t={t} editable version={papersVersion} />
             <div className="row">
               <button type="button" className="btn" onClick={() => setStep('safe')}>
                 {t('back')}
@@ -581,6 +586,7 @@ export default function App() {
                 </section>
               </div>
             </div>
+            <Papers t={t} editable={false} version={papersVersion} />
             <p className="caution">
               <Icon d={ICONS.alert} />
               {t('caution')}
@@ -602,10 +608,35 @@ export default function App() {
 
       <footer className="noprint">
         <div className="foot-in">
-          <p className="by">{t('byCerc')}</p>
-          <p>{t('private')}</p>
-          <p>{t('sources')}</p>
+          <div className="foot-brand">
+            <span className="wordmark">
+              Taha<i>dhari</i>
+            </span>
+            <p>{t('tagline')}</p>
+            <a className="by" href="https://cerc.cd" target="_blank" rel="noreferrer">
+              {t('byCerc')}
+            </a>
+          </div>
+          <div>
+            <h4>
+              <Icon d={ICONS.lock} />
+              {t('footPrivacy')}
+            </h4>
+            <p>{t('private')}</p>
+            <p>{t('offline')}</p>
+          </div>
+          <div>
+            <h4>
+              <Icon d={ICONS.pin} />
+              {t('footData')}
+            </h4>
+            <p>{t('sources')}</p>
+            <a href="https://github.com/cerccongo/tahadhari" target="_blank" rel="noreferrer">
+              {t('sourceCode')}
+            </a>
+          </div>
         </div>
+        <p className="foot-end">© 2026 CERC · {t('area')}</p>
       </footer>
 
       {step !== 'welcome' && (

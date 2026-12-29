@@ -8,8 +8,9 @@
   },
   "deploy": {
     "install": "npm ci",
-    "build": "npm run build",
-    "output_directory": "dist"
+    // The site is static (dist); /api goes to the small server in server/.
+    "build": "npx @aws-amplifygen3/adapter-nodejs build --entrypoint server/index.mjs --route /api --static-dir dist",
+    "output_directory": ".amplify"
   },
   "spa_fallback": "/index.html",
   "backend": {

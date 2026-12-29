@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import MapView from './MapView';
 import Papers from './Papers';
 import { clearPapers } from './paperStore';
-import { leave, normalisePhone } from './cloud';
+import { account, leave, normalisePhone, sendSms, smsReady } from './cloud';
 import Forecast from './Forecast';
 import { LANGS, firstLang, translator, type Key, type Lang } from './i18n';
 import { assess, inArea, safePoints, type Level, type SafePoint } from './risk';
@@ -129,6 +129,12 @@ export default function App() {
   const [eraseArmed, setEraseArmed] = useState(false);
   const [papersVersion, setPapersVersion] = useState(0);
   const [locating, setLocating] = useState(false);
+  const [smsOn, setSmsOn] = useState(false);
+  const [smsBusy, setSmsBusy] = useState(false);
+  const [smsNote, setSmsNote] = useState<{ text: string; bad: boolean } | null>(null);
+  useEffect(() => {
+    if (step === 'summary' && account()) smsReady().then(setSmsOn);
+  }, [step, papersVersion]);
   const [alertKind, setAlertKind] = useState<'leaving' | 'arrived'>('leaving');
   const t = useMemo(() => translator(lang), [lang]);
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
@@ -271,6 +277,13 @@ export default function App() {
   const smsLink = /iPhone|iPad|iPod/.test(navigator.userAgent)
     ? `sms:/open?addresses=${numbers}&body=${encodeURIComponent(alertText)}`
     : `sms:${numbers}?body=${encodeURIComponent(alertText)}`;
+  const sendThrough = async () => {
+    setSmsBusy(true);
+    setSmsNote(null);
+    const res = await sendSms(alertKind, lang, plan.safe?.name ?? '', account() ?? '', people.map((c) => c.phone));
+    setSmsBusy(false);
+    setSmsNote(typeof res === 'string' ? { text: t(res), bad: true } : { text: t('smsSent', { n: res.sent, f: res.failed, l: res.left }), bad: res.sent === 0 });
+  };
   const stepIdx = tabs.findIndex((s) => isOn(s.id));
   const riskSpeech = risk
     ? [
@@ -662,6 +675,19 @@ export default function App() {
                   <a className="btn primary wide" href={smsLink}>
                     {t('smsAll', { n: people.length })}
                   </a>
+                  {smsOn && account() && (
+                    <>
+                      <button type="button" className="btn wide" disabled={smsBusy} onClick={sendThrough}>
+                        {smsBusy ? t('accBusy') : t('smsThrough', { n: people.length })}
+                      </button>
+                      <p className="fcfoot">{t('smsThroughHint')}</p>
+                    </>
+                  )}
+                  {smsNote && (
+                    <p className={smsNote.bad ? 'note' : 'fine'} role="status">
+                      {smsNote.text}
+                    </p>
+                  )}
                   <ul className="people">
                     {people.map((c) => (
                       <li key={c.phone}>

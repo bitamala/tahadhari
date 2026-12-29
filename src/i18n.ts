@@ -472,6 +472,25 @@ const T = {
     sw: 'Utabiri unaweza kukosea. Mafuriko yanaweza kuja bila onyo hapa: maji yakipanda, ondokeni.',
     ln: 'Bisakoli ekoki kobunga. Mpela ekoki koya kozanga likebisi awa: soki mái emati, bólongwa.',
   },
+  smsThrough: { en: 'Send by Tahadhari SMS ({n})', fr: 'Envoyer par SMS Tahadhari ({n})', sw: 'Tuma kwa SMS ya Tahadhari ({n})', ln: 'Tindá na SMS ya Tahadhari ({n})' },
+  smsThroughHint: {
+    en: 'Free for you, sent by CERC. 3 alerts a day at most, DR Congo numbers only. Needs the Internet.',
+    fr: 'Gratuit pour vous, envoyé par CERC. 3 alertes par jour au maximum, numéros de RDC seulement. Demande Internet.',
+    sw: 'Bila malipo kwako, inatumwa na CERC. Tahadhari 3 kwa siku tu, namba za DRC pekee. Inahitaji mtandao.',
+    ln: 'Ofele mpo na yo, etindami na CERC. Bikebisi 3 na mokolo, kaka nimero ya RDC. Esengeli Internet.',
+  },
+  smsSent: {
+    en: 'SMS sent: {n}. Not sent: {f}. Alerts left today: {l}.',
+    fr: "SMS envoyés : {n}. Non envoyés : {f}. Alertes restantes aujourd'hui : {l}.",
+    sw: 'SMS zilizotumwa: {n}. Hazikutumwa: {f}. Tahadhari zilizobaki leo: {l}.',
+    ln: 'SMS etindami: {n}. Etindami te: {f}. Bikebisi etikali lelo: {l}.',
+  },
+  smsLimit: {
+    en: 'You reached 3 alerts today. Use the SMS button of your own phone.',
+    fr: "Vous avez atteint 3 alertes aujourd'hui. Utilisez le bouton SMS de votre téléphone.",
+    sw: 'Umefikia tahadhari 3 leo. Tumia kitufe cha SMS cha simu yako.',
+    ln: 'Okomi na bikebisi 3 lelo. Salelá bouton SMS ya telefone na yo.',
+  },
   language: { en: 'Language', fr: 'Langue', sw: 'Lugha', ln: 'Lokota' },
 } satisfies Record<string, Text>;
 

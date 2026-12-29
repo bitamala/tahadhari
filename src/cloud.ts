@@ -131,3 +131,34 @@ export async function sync(): Promise<number | CloudError> {
 export async function forget(remoteId: number): Promise<void> {
   await backend().from('papers').delete().eq('id', remoteId);
 }
+
+/** Whether Tahadhari's own SMS sender is switched on for this deployment. */
+export async function smsReady(): Promise<boolean> {
+  try {
+    const res = await fetch('/api/alert');
+    return res.ok && (await res.json()).configured === true;
+  } catch {
+    return false;
+  }
+}
+
+export type SmsResult = { sent: number; failed: number; left: number } | 'smsLimit' | 'accWrong' | 'accOffline' | 'accError';
+
+/** Asks Tahadhari's server to send the alert by SMS. Only for a signed-in account. */
+export async function sendSms(kind: 'leaving' | 'arrived', lang: string, place: string, sender: string, to: string[]): Promise<SmsResult> {
+  try {
+    const session = (await backend().auth.getSession()).data.session;
+    if (!session) return 'accWrong';
+    const res = await fetch('/api/alert', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', authorization: `Bearer ${session.access_token}` },
+      body: JSON.stringify({ kind, lang, place, sender, to }),
+    });
+    if (res.status === 429) return 'smsLimit';
+    if (res.status === 401) return 'accWrong';
+    if (!res.ok) return 'accError';
+    return await res.json();
+  } catch {
+    return 'accOffline';
+  }
+}

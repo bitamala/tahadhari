@@ -62,6 +62,8 @@ p { line-height: 1.55; margin: 0 0 12px; overflow-wrap: anywhere; }
 .facts { list-style: none; padding: 0; margin: 16px 0 0; display: grid; gap: 12px; }
 .facts li { display: flex; gap: 12px; align-items: flex-start; background: var(--card); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); padding: 16px; line-height: 1.45; }
 .facts svg { flex: none; color: var(--orange); margin-top: 1px; }
+.howcard { margin-top: 20px; }
+.facts li + li { margin-top: 0; }
 .howcard h2 { margin: 0 0 6px; font-size: 1.15rem; color: var(--marine); }
 .how { list-style: none; padding: 0; margin: 0; }
 .how li { position: relative; display: flex; align-items: flex-start; gap: 14px; padding: 12px 0; color: var(--marine); }

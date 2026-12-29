@@ -417,7 +417,7 @@ export default function App() {
               </button>
             </div>
             <div className="s-body">
-              {note && <p className={note === 'locFound' ? 'fine' : 'note'} role="status">{t(note)}</p>}
+              {note && <p className={note === 'locFound' ? 'fine' : note === 'outsideAuto' ? 'hint' : 'note'} role="status">{t(note)}</p>}
               <div className="row one">
                 <button className="btn primary" disabled={!plan.home} onClick={() => setStep('risk')}>
                   {t('next')}

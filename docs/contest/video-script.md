@@ -131,7 +131,7 @@ Made for the AWS "Amplify Your Ideas" competition. Built with AWS Amplify and th
 Live app: https://tahadhari.amplify.app
 Code (MIT): https://github.com/bitamala/tahadhari
 
-The risk levels are first assumptions from open maps (OpenStreetMap, NASA SRTM) and are not calibrated yet. The places to go have not been checked on the ground. Narration: synthetic voice.
+The risk levels are first assumptions from open maps (OpenStreetMap, NASA SRTM) and are not calibrated yet. The places to go have not been checked on the ground.
 ```
 
 Suggested title: `Tahadhari: a flood plan for one household in Uvira (AWS Amplify Your Ideas)`

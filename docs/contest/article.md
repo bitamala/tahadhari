@@ -4,7 +4,7 @@
 
 - Live app: https://tahadhari.amplify.app
 - Code (MIT): https://github.com/bitamala/tahadhari
-- Demo video: VIDEO_LINK_HERE
+- Demo video: https://youtu.be/hEcP82Dy8UY
 
 ## The problem
 

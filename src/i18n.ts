@@ -234,12 +234,6 @@ const T = {
   listen: { en: 'Listen', fr: 'Écouter', sw: 'Sikiliza', ln: 'Yoká' },
   stopListen: { en: 'Stop', fr: 'Arrêter', sw: 'Simamisha', ln: 'Telemisá' },
   byCerc: { en: 'An application by CERC', fr: 'Une application de CERC', sw: 'Programu ya CERC', ln: 'Aplikasyo ya CERC' },
-  install: {
-    en: 'Put Tahadhari on this phone',
-    fr: 'Installer Tahadhari sur ce téléphone',
-    sw: 'Weka Tahadhari kwenye simu hii',
-    ln: 'Tyá Tahadhari na telefone oyo',
-  },
   language: { en: 'Language', fr: 'Langue', sw: 'Lugha', ln: 'Lokota' },
 } satisfies Record<string, Text>;
 

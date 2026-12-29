@@ -754,7 +754,7 @@ export default function App() {
               {t('footData')}
             </h4>
             <p>{t('sources')}</p>
-            <a href="https://github.com/cerccongo/tahadhari" target="_blank" rel="noreferrer">
+            <a href="https://github.com/bitamala/tahadhari" target="_blank" rel="noreferrer">
               {t('sourceCode')}
             </a>
           </div>

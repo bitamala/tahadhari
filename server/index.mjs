@@ -110,7 +110,7 @@ let weatherCopy = null;
 
 async function metPlace(p) {
   const r = await fetch(`https://api.met.no/weatherapi/locationforecast/2.0/complete?lat=${p.lat}&lon=${p.lon}`, {
-    headers: { 'user-agent': 'Tahadhari/1.0 https://github.com/cerccongo/tahadhari' },
+    headers: { 'user-agent': 'Tahadhari/1.0 https://github.com/bitamala/tahadhari' },
   });
   if (!r.ok) throw new Error(`met.no ${r.status}`);
   const days = new Map();

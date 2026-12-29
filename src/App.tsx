@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import MapView from './MapView';
 import Papers from './Papers';
 import { clearPapers } from './paperStore';
@@ -127,6 +127,7 @@ export default function App() {
   const [note, setNote] = useState<Key | null>(null);
   const [eraseArmed, setEraseArmed] = useState(false);
   const [papersVersion, setPapersVersion] = useState(0);
+  const [locating, setLocating] = useState(false);
   const [alertKind, setAlertKind] = useState<'leaving' | 'arrived'>('leaving');
   const t = useMemo(() => translator(lang), [lang]);
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
@@ -162,14 +163,35 @@ export default function App() {
     setNote(null);
     set({ home: p, safe: null });
   };
-  const locate = () => {
-    if (!navigator.geolocation) return setNote('locFailed');
+  // Like the CERC apps: the position is asked by itself when the map opens.
+  // A home already chosen is never replaced by an automatic answer.
+  const locate = (auto = false) => {
+    if (!navigator.geolocation) return auto ? undefined : setNote('locFailed');
+    setLocating(true);
+    const done = (pos: GeolocationPosition) => {
+      setLocating(false);
+      const p: LatLon = [pos.coords.latitude, pos.coords.longitude];
+      if (auto && (homeRef.current || !inArea(p))) return inArea(p) ? undefined : setNote('outsideAuto');
+      pickHome(p);
+      if (auto) setNote('locFound');
+    };
+    const fail = (err: GeolocationPositionError) => {
+      setLocating(false);
+      setNote(err.code === err.PERMISSION_DENIED ? 'locBlocked' : 'locFailed');
+    };
     navigator.geolocation.getCurrentPosition(
-      (pos) => pickHome([pos.coords.latitude, pos.coords.longitude]),
-      () => setNote('locFailed'),
-      { enableHighAccuracy: true, timeout: 15000 },
+      done,
+      // Second try without GPS: the network position answers faster indoors.
+      (err) => (err.code === err.PERMISSION_DENIED ? fail(err) : navigator.geolocation.getCurrentPosition(done, fail, { enableHighAccuracy: false, timeout: 10000, maximumAge: 600000 })),
+      { enableHighAccuracy: true, timeout: 12000 },
     );
   };
+  const homeRef = useRef(plan.home);
+  homeRef.current = plan.home;
+  useEffect(() => {
+    if (step === 'home' && !plan.home) locate(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step]);
   const erase = () => {
     if (!eraseArmed) return setEraseArmed(true);
     localStorage.removeItem(STORE);
@@ -374,13 +396,13 @@ export default function App() {
             </div>
             <div className="s-map mapwrap">
               <MapView home={plan.home} onPick={pickHome} label={t('mapTitle')} />
-              <button className="fab" onClick={locate}>
+              <button className="fab" onClick={() => locate()} disabled={locating}>
                 <Icon d={ICONS.target} />
-                {t('useLocation')}
+                {locating ? t('locating') : t('useLocation')}
               </button>
             </div>
             <div className="s-body">
-              {note && <p className="note">{t(note)}</p>}
+              {note && <p className={note === 'locFound' ? 'fine' : 'note'} role="status">{t(note)}</p>}
               <div className="row one">
                 <button className="btn primary" disabled={!plan.home} onClick={() => setStep('risk')}>
                   {t('next')}

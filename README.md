@@ -34,6 +34,9 @@ French, Lingala and English.
   phone's share menu are offered too. The app has no SMS gateway: the message
   goes from the person's own phone, so it works without the Internet and
   costs nothing to run.
+- **Automatic location.** When the map opens, the browser asks for the
+  position by itself and places the house; the person can always correct it by
+  touching the map. The position never leaves the phone.
 - **Works without a network.** The app, its rivers, its elevation grid and the
   map tiles already seen are kept on the phone by a service worker.
 - **A website, not an app to install.** It opens in any browser, on a phone or

@@ -386,7 +386,7 @@ const T = {
     sw: 'Kwanza ongeza watu wa kuwajulisha kwenye mpango wako.',
     ln: 'Bakisá liboso bato ya koyebisa na mwango na yo.',
   },
-  howTitle: { en: 'Four steps', fr: 'Quatre étapes', sw: 'Hatua nne', ln: 'Bitambe minei' },
+  howTitle: { en: 'How it works', fr: 'Comment ça marche', sw: 'Jinsi inavyofanya kazi', ln: 'Ndenge esalaka' },
   how_home: {
     en: 'Mark your house on the map.',
     fr: 'Marquez votre maison sur la carte.',
@@ -410,6 +410,25 @@ const T = {
     fr: 'Décidez qui fait quoi, et qui alerter.',
     sw: 'Amua nani anafanya nini, na nani wa kumjulisha.',
     ln: 'Bokana nani asali nini, mpe nani ya koyebisa.',
+  },
+  locating: { en: 'Looking for your position…', fr: 'Recherche de votre position…', sw: 'Inatafuta mahali ulipo…', ln: 'Ezali koluka esika ozali…' },
+  locFound: {
+    en: 'Your position was found. If this is not your house, tap the house on the map.',
+    fr: "Votre position a été trouvée. Si ce n'est pas votre maison, touchez la maison sur la carte.",
+    sw: 'Mahali ulipo pamepatikana. Kama si nyumba yako, gusa nyumba kwenye ramani.',
+    ln: 'Esika ozali emonani. Soki ezali ndako na yo te, simbá ndako na karte.',
+  },
+  locBlocked: {
+    en: 'Location is blocked for this site. Allow it in the browser settings, or tap your house on the map.',
+    fr: 'La localisation est bloquée pour ce site. Autorisez-la dans les réglages du navigateur, ou touchez votre maison sur la carte.',
+    sw: 'Mahali pamezuiwa kwa tovuti hii. Ruhusu kwenye mipangilio ya kivinjari, au gusa nyumba yako kwenye ramani.',
+    ln: 'Esika ekangami mpo na site oyo. Pesá nzela na réglages ya navigateur, to simbá ndako na yo na karte.',
+  },
+  outsideAuto: {
+    en: 'You are outside Uvira right now. Tap your house on the map.',
+    fr: "Vous êtes hors d'Uvira en ce moment. Touchez votre maison sur la carte.",
+    sw: 'Uko nje ya Uvira sasa. Gusa nyumba yako kwenye ramani.',
+    ln: 'Ozali libanda ya Uvira sikoyo. Simbá ndako na yo na karte.',
   },
   language: { en: 'Language', fr: 'Langue', sw: 'Lugha', ln: 'Lokota' },
 } satisfies Record<string, Text>;

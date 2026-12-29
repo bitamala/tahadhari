@@ -63,8 +63,47 @@ const ICONS = {
   list: 'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01',
   speaker: 'M4 10v4h4l5 4V6L8 10ZM16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11',
   stop: 'M7 7h10v10H7Z',
+  target: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM12 2v3M12 19v3M2 12h3M19 12h3',
+  check: 'M5 12.5 10 17l9-10',
+  bag: 'M6 8h12l1 12H5ZM9 8V6a3 3 0 0 1 6 0v2',
+  people: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM2.500 20a6.500 6.500 0 0 1 13 0M17 11a3 3 0 1 0-1-5.800M18 14.500a5.500 5.500 0 0 1 3.500 5.500',
+  phone: 'M6 3h4l1.500 5-2.500 1.500a12 12 0 0 0 5.500 5.500L16 12.500l5 1.500v4a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2Z',
   globe: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.500 5.600 12 3Z',
 };
+
+const HeroArt = () => (
+  <svg className="art" viewBox="0 0 320 180" aria-hidden="true">
+    <circle cx="258" cy="46" r="22" fill="#eca327" />
+    <path d="M0 132 70 70l44 40 40-52 60 62 46-34 60 46v48H0Z" fill="#dfe0ee" />
+    <path d="M0 150 92 96l58 42 54-30 116 44v28H0Z" fill="#c9cbe3" />
+    <g fill="none" stroke="#3b3a5e" strokeWidth="6" strokeLinejoin="round" strokeLinecap="round">
+      <path d="M122 142V98l38-30 38 30v44" fill="#fff" />
+      <path d="M150 142v-24h20v24" />
+    </g>
+    <g fill="none" stroke="#4faac6" strokeWidth="7" strokeLinecap="round">
+      <path d="M-6 150c20-14 40-14 60 0s40 14 60 0 40-14 60 0 40 14 60 0 40-14 60 0 30 10 36 6" />
+      <path d="M-6 170c20-14 40-14 60 0s40 14 60 0 40-14 60 0 40 14 60 0 40-14 60 0 30 10 36 6" opacity="0.55" />
+    </g>
+  </svg>
+);
+
+function Stepper({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
+  const n = Math.max(0, parseInt(value || '0', 10) || 0);
+  return (
+    <div className="stepper">
+      <span>{label}</span>
+      <div>
+        <button type="button" aria-label={`${label} −`} disabled={n === 0} onClick={() => onChange(String(n - 1))}>
+          −
+        </button>
+        <output>{n}</output>
+        <button type="button" aria-label={`${label} +`} disabled={n >= 40} onClick={() => onChange(String(n + 1))}>
+          +
+        </button>
+      </div>
+    </div>
+  );
+}
 
 const kindKey = (kind: string): Key =>
   (({ school: 'kind_school', college: 'kind_school', university: 'kind_school', place_of_worship: 'kind_place_of_worship', hospital: 'kind_hospital', clinic: 'kind_clinic', community_centre: 'kind_community_centre' }) as Record<string, Key>)[kind] ?? 'kind_school';
@@ -130,9 +169,18 @@ export default function App() {
   const levelBox = (kind: 'flood' | 'slide', level: Level, lines: string[]) => (
     <section className={`card risk risk-${level}`}>
       <div className="risk-head">
-        <Icon d={kind === 'flood' ? ICONS.water : ICONS.hill} />
-        <h3>{t(kind)}</h3>
-        <span className="badge">{t(level)}</span>
+        <span className="ricon">
+          <Icon d={kind === 'flood' ? ICONS.water : ICONS.hill} />
+        </span>
+        <div>
+          <h3>{t(kind)}</h3>
+          <strong className="lvl">{t(level)}</strong>
+        </div>
+      </div>
+      <div className="meter" aria-hidden="true">
+        <i />
+        <i />
+        <i />
       </div>
       {lines.map((l) => (
         <p key={l}>{l}</p>
@@ -171,6 +219,7 @@ export default function App() {
 
   const go = (id: Step) => setStep(id === 'plan' && plan.saved ? 'summary' : id);
   const isOn = (id: Step) => id === step || (id === 'plan' && step === 'summary');
+  const stepIdx = tabs.findIndex((s) => isOn(s.id));
   const riskSpeech = risk
     ? [
         `${t('flood')}: ${t(risk.flood)}.`,
@@ -227,9 +276,22 @@ export default function App() {
       </header>
 
       <main>
+        {stepIdx >= 0 && (
+          <div className="progress noprint">
+            <div className="bars">
+              {tabs.map((s, i) => (
+                <i key={s.id} className={i <= stepIdx ? 'on' : ''} />
+              ))}
+            </div>
+            <span>
+              {stepIdx + 1} / 4 · {t(tabs[stepIdx].label)}
+            </span>
+          </div>
+        )}
         {step === 'welcome' && (
           <>
             <section className="hero">
+              <HeroArt />
               <span className="eyebrow">{t('eyebrow')}</span>
               <h1>{t('tagline')}</h1>
               <p>{t('intro')}</p>
@@ -276,15 +338,16 @@ export default function App() {
               <h2>{t('mapTitle')}</h2>
               <p className="hint">{t('mapHint')}</p>
             </div>
-            <div className="s-map">
+            <div className="s-map mapwrap">
               <MapView home={plan.home} onPick={pickHome} label={t('mapTitle')} />
+              <button className="fab" onClick={locate}>
+                <Icon d={ICONS.target} />
+                {t('useLocation')}
+              </button>
             </div>
             <div className="s-body">
               {note && <p className="note">{t(note)}</p>}
-              <div className="row">
-                <button className="btn" onClick={locate}>
-                  {t('useLocation')}
-                </button>
+              <div className="row one">
                 <button className="btn primary" disabled={!plan.home} onClick={() => setStep('risk')}>
                   {t('next')}
                 </button>
@@ -340,6 +403,9 @@ export default function App() {
                   const on = !!plan.safe?.pos && plan.safe.name === p.name && plan.safe.pos[0] === p.pos[0];
                   return (
                     <li key={p.name + p.pos.join()} className={on ? 'card on' : 'card'}>
+                      <span className="mins">
+                        <b>{p.minutes}</b>min
+                      </span>
                       <div>
                         <strong>{p.name}</strong>
                         <span>
@@ -348,6 +414,7 @@ export default function App() {
                         {p.crossesWater && <em>{t('crosses')}</em>}
                       </div>
                       <button className={on ? 'btn small primary' : 'btn small'} onClick={() => set({ safe: { name: p.name, kind: p.kind, pos: p.pos, minutes: p.minutes, dist: p.dist } })}>
+                        {on && <Icon d={ICONS.check} />}
                         {on ? t('chosen') : t('choose')}
                       </button>
                     </li>
@@ -387,14 +454,13 @@ export default function App() {
             <h2>{t('planTitle')}</h2>
             <div className="formgrid">
               <section className="card">
-                <div className="grid3">
-                  {(['people', 'children', 'needHelp'] as const).map((k) => (
-                    <label key={k}>
-                      {t(k)}
-                      <input type="number" inputMode="numeric" min="0" max="40" value={plan[k]} onChange={(e) => set({ [k]: e.target.value })} />
-                    </label>
-                  ))}
-                </div>
+                <h3 className="sec">
+                  <Icon d={ICONS.people} />
+                  {t('stepHome')}
+                </h3>
+                {(['people', 'children', 'needHelp'] as const).map((k) => (
+                  <Stepper key={k} label={t(k)} value={plan[k]} onChange={(v) => set({ [k]: v })} />
+                ))}
                 {(['whoChildren', 'whoHelp', 'whoPapers'] as const).map((k) => (
                   <label key={k}>
                     {t(k)}
@@ -404,6 +470,10 @@ export default function App() {
               </section>
               <div>
                 <section className="card">
+                  <h3 className="sec">
+                    <Icon d={ICONS.phone} />
+                    {t('call')}
+                  </h3>
                   <label>
                     {t('contact')}
                     <input type="text" maxLength={40} placeholder={t('nameHint')} value={plan.contact} onChange={(e) => set({ contact: e.target.value })} />
@@ -414,9 +484,12 @@ export default function App() {
                   </label>
                 </section>
                 <fieldset className="card">
-                  <legend>{t('bag')}</legend>
+                  <legend>
+                    <Icon d={ICONS.bag} />
+                    {t('bag')}
+                  </legend>
                   {plan.bag.map((on, i) => (
-                    <label key={i} className="check">
+                    <label key={i} className={on ? 'check ok' : 'check'}>
                       <input type="checkbox" checked={on} onChange={() => set({ bag: plan.bag.map((b, j) => (j === i ? !b : b)) })} />
                       {t(`bag${i + 1}` as Key)}
                     </label>
@@ -444,6 +517,7 @@ export default function App() {
             <div className="cards2">
               <div>
                 <section className="card go">
+                  <Icon d={ICONS.flag} />
                   <span>{t('goTo')}</span>
                   <strong>{plan.safe?.name ?? t('notChosen')}</strong>
                   {plan.safe?.pos && <small>{t('walk', { m: plan.safe.minutes, d: round10(plan.safe.dist) })}</small>}

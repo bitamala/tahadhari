@@ -63,6 +63,7 @@ const ICONS = {
   list: 'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01',
   speaker: 'M4 10v4h4l5 4V6L8 10ZM16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11',
   stop: 'M7 7h10v10H7Z',
+  globe: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.500 5.600 12 3Z',
 };
 
 const kindKey = (kind: string): Key =>
@@ -168,41 +169,80 @@ export default function App() {
       </button>
     );
 
+  const go = (id: Step) => setStep(id === 'plan' && plan.saved ? 'summary' : id);
+  const isOn = (id: Step) => id === step || (id === 'plan' && step === 'summary');
+  const riskSpeech = risk
+    ? [
+        `${t('flood')}: ${t(risk.flood)}.`,
+        risk.riverDist < 200 ? t('riverNear', { name: risk.riverName ?? t('unnamed'), d: round10(risk.riverDist) }) : t('noRiver'),
+        risk.lakeDist < 400 ? t('lakeNear', { d: round10(risk.lakeDist) }) : '',
+        `${t('slide')}: ${t(risk.slide)}.`,
+        t('caution'),
+      ].join(' ')
+    : '';
+  const planSpeech = [
+    `${t('goTo')} ${plan.safe?.name ?? t('notChosen')}.`,
+    `${t('leaveTitle')}:`,
+    ...[1, 2, 3, 4, 5].map((i) => t(`leave${i}` as Key) + '.'),
+    plan.whoChildren ? `${plan.whoChildren} ${t('takesChildren')}.` : '',
+    plan.whoHelp ? `${plan.whoHelp} ${t('helps')}.` : '',
+    plan.whoPapers ? `${plan.whoPapers} ${t('takesPapers')}.` : '',
+    plan.contact ? `${t('call')} ${plan.contact}.` : '',
+  ].join(' ');
+
   return (
     <div className="app">
-      <header className="top">
-        <button className="brand" onClick={() => setStep(plan.saved ? 'summary' : 'welcome')}>
-          <img src="/icon.svg" alt="" width="34" height="34" />
-          <span className="wordmark">
-            Taha<i>dhari</i>
-          </span>
-        </button>
-        <label className="lang">
-          <span className="sr">{t('language')}</span>
-          <select value={lang} onChange={(e) => setLang(e.target.value as Lang)}>
-            {LANGS.map((l) => (
-              <option key={l.code} value={l.code}>
-                {l.label}
-              </option>
+      <header className="top noprint">
+        <div className="top-in">
+          <button className="brand" onClick={() => setStep('welcome')}>
+            <img src="/icon.svg" alt="" width="38" height="38" />
+            <span className="wordmark">
+              Taha<i>dhari</i>
+            </span>
+          </button>
+          <nav className="nav" aria-label={t('stepPlan')}>
+            {tabs.map((s) => (
+              <button key={s.id} className={isOn(s.id) ? 'on' : ''} disabled={s.id !== 'home' && !plan.home} onClick={() => go(s.id)}>
+                {t(s.label)}
+              </button>
             ))}
-          </select>
-        </label>
+          </nav>
+          <div className="top-end">
+            <button className="btn primary cta" onClick={() => setStep(plan.saved ? 'summary' : 'home')}>
+              {plan.saved ? t('seePlan') : t('start')}
+            </button>
+            <label className="lang">
+              <span className="sr">{t('language')}</span>
+              <Icon d={ICONS.globe} />
+              <select value={lang} onChange={(e) => setLang(e.target.value as Lang)}>
+                {LANGS.map((l) => (
+                  <option key={l.code} value={l.code}>
+                    {l.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+        </div>
       </header>
 
       <main>
         {step === 'welcome' && (
           <>
             <section className="hero">
+              <span className="eyebrow">{t('eyebrow')}</span>
               <h1>{t('tagline')}</h1>
               <p>{t('intro')}</p>
-              <button className="btn primary" onClick={() => setStep('home')}>
-                {t('start')}
-              </button>
-              {plan.saved && (
-                <button className="btn" onClick={() => setStep('summary')}>
-                  {t('seePlan')}
+              <div className="hero-actions">
+                <button className="btn primary" onClick={() => setStep('home')}>
+                  {t('start')}
                 </button>
-              )}
+                {plan.saved && (
+                  <button className="btn" onClick={() => setStep('summary')}>
+                    {t('seePlan')}
+                  </button>
+                )}
+              </div>
             </section>
             <ul className="facts">
               <li>
@@ -218,47 +258,58 @@ export default function App() {
                 {t('area')}
               </li>
             </ul>
+            <ol className="how">
+              {tabs.map((s, i) => (
+                <li key={s.id}>
+                  <span>{i + 1}</span>
+                  <Icon d={ICONS[s.icon]} />
+                  <strong>{t(s.label)}</strong>
+                </li>
+              ))}
+            </ol>
           </>
         )}
 
         {step === 'home' && (
-          <>
-            <h2>{t('mapTitle')}</h2>
-            <p className="hint">{t('mapHint')}</p>
-            <MapView home={plan.home} onPick={pickHome} label={t('mapTitle')} />
-            {note && <p className="note">{t(note)}</p>}
-            <div className="row">
-              <button className="btn" onClick={locate}>
-                {t('useLocation')}
-              </button>
-              <button className="btn primary" disabled={!plan.home} onClick={() => setStep('risk')}>
-                {t('next')}
-              </button>
+          <div className="split">
+            <div className="s-head">
+              <h2>{t('mapTitle')}</h2>
+              <p className="hint">{t('mapHint')}</p>
             </div>
-          </>
+            <div className="s-map">
+              <MapView home={plan.home} onPick={pickHome} label={t('mapTitle')} />
+            </div>
+            <div className="s-body">
+              {note && <p className="note">{t(note)}</p>}
+              <div className="row">
+                <button className="btn" onClick={locate}>
+                  {t('useLocation')}
+                </button>
+                <button className="btn primary" disabled={!plan.home} onClick={() => setStep('risk')}>
+                  {t('next')}
+                </button>
+              </div>
+              <p className="caution">
+                <Icon d={ICONS.lock} />
+                {t('private')}
+              </p>
+            </div>
+          </div>
         )}
 
         {step === 'risk' && risk && (
-          <>
-            <h2>{t('riskTitle')}</h2>
-            {listen(
-              [
-                `${t('flood')}: ${t(risk.flood)}.`,
-                risk.riverDist < 200 ? t('riverNear', { name: risk.riverName ?? t('unnamed'), d: round10(risk.riverDist) }) : t('noRiver'),
-                risk.lakeDist < 400 ? t('lakeNear', { d: round10(risk.lakeDist) }) : '',
-                `${t('slide')}: ${t(risk.slide)}.`,
-                t('caution'),
-              ].join(' '),
-            )}
-            {levelBox(
-              'flood',
-              risk.flood,
-              [
+          <div className="page">
+            <div className="titlebar">
+              <h2>{t('riskTitle')}</h2>
+              {listen(riskSpeech)}
+            </div>
+            <div className="cards2">
+              {levelBox('flood', risk.flood, [
                 risk.riverDist < 200 ? t('riverNear', { name: risk.riverName ?? t('unnamed'), d: round10(risk.riverDist) }) : t('noRiver'),
                 ...(risk.lakeDist < 400 ? [t('lakeNear', { d: round10(risk.lakeDist) })] : []),
-              ],
-            )}
-            {levelBox('slide', risk.slide, [t('slopeTxt', { s: Math.round(risk.slope) }), ...(risk.steepAbove ? [t('steepAbove')] : [])])}
+              ])}
+              {levelBox('slide', risk.slide, [t('slopeTxt', { s: Math.round(risk.slope) }), ...(risk.steepAbove ? [t('steepAbove')] : [])])}
+            </div>
             <p className="caution">
               <Icon d={ICONS.alert} />
               {t('caution')}
@@ -271,55 +322,62 @@ export default function App() {
                 {t('next')}
               </button>
             </div>
-          </>
+          </div>
         )}
 
         {step === 'safe' && plan.home && (
-          <>
-            <h2>{t('safeTitle')}</h2>
-            <p className="hint">{places.length ? t('safeHint') : t('noSafe')}</p>
-            <MapView home={plan.home} target={plan.safe?.pos ?? null} label={t('safeTitle')} />
-            <ul className="places">
-              {places.map((p) => {
-                const on = !!plan.safe?.pos && plan.safe.name === p.name && plan.safe.pos[0] === p.pos[0];
-                return (
-                  <li key={p.name + p.pos.join()} className={on ? 'card on' : 'card'}>
-                    <div>
-                      <strong>{p.name}</strong>
-                      <span>
-                        {t(kindKey(p.kind))} · {t('walk', { m: p.minutes, d: round10(p.dist) })}
-                      </span>
-                      {p.crossesWater && <em>{t('crosses')}</em>}
-                    </div>
-                    <button className={on ? 'btn small primary' : 'btn small'} onClick={() => set({ safe: { name: p.name, kind: p.kind, pos: p.pos, minutes: p.minutes, dist: p.dist } })}>
-                      {on ? t('chosen') : t('choose')}
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-            <label className="own">
-              {t('ownPlace')}
-              <input
-                type="text"
-                maxLength={60}
-                value={plan.safe && !plan.safe.pos ? plan.safe.name : ''}
-                onChange={(e) => set({ safe: e.target.value ? { name: e.target.value, kind: 'own', pos: null, minutes: 0, dist: 0 } : null })}
-              />
-            </label>
-            <div className="row">
-              <button className="btn" onClick={() => setStep('risk')}>
-                {t('back')}
-              </button>
-              <button className="btn primary" onClick={() => setStep('plan')}>
-                {t('next')}
-              </button>
+          <div className="split">
+            <div className="s-head">
+              <h2>{t('safeTitle')}</h2>
+              <p className="hint">{places.length ? t('safeHint') : t('noSafe')}</p>
             </div>
-          </>
+            <div className="s-map">
+              <MapView home={plan.home} target={plan.safe?.pos ?? null} label={t('safeTitle')} />
+            </div>
+            <div className="s-body">
+              <ul className="places">
+                {places.map((p) => {
+                  const on = !!plan.safe?.pos && plan.safe.name === p.name && plan.safe.pos[0] === p.pos[0];
+                  return (
+                    <li key={p.name + p.pos.join()} className={on ? 'card on' : 'card'}>
+                      <div>
+                        <strong>{p.name}</strong>
+                        <span>
+                          {t(kindKey(p.kind))} · {t('walk', { m: p.minutes, d: round10(p.dist) })}
+                        </span>
+                        {p.crossesWater && <em>{t('crosses')}</em>}
+                      </div>
+                      <button className={on ? 'btn small primary' : 'btn small'} onClick={() => set({ safe: { name: p.name, kind: p.kind, pos: p.pos, minutes: p.minutes, dist: p.dist } })}>
+                        {on ? t('chosen') : t('choose')}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+              <label className="own">
+                {t('ownPlace')}
+                <input
+                  type="text"
+                  maxLength={60}
+                  value={plan.safe && !plan.safe.pos ? plan.safe.name : ''}
+                  onChange={(e) => set({ safe: e.target.value ? { name: e.target.value, kind: 'own', pos: null, minutes: 0, dist: 0 } : null })}
+                />
+              </label>
+              <div className="row">
+                <button className="btn" onClick={() => setStep('risk')}>
+                  {t('back')}
+                </button>
+                <button className="btn primary" onClick={() => setStep('plan')}>
+                  {t('next')}
+                </button>
+              </div>
+            </div>
+          </div>
         )}
 
         {step === 'plan' && (
           <form
+            className="page"
             onSubmit={(e) => {
               e.preventDefault();
               set({ saved: true });
@@ -327,37 +385,45 @@ export default function App() {
             }}
           >
             <h2>{t('planTitle')}</h2>
-            <div className="grid3">
-              {(['people', 'children', 'needHelp'] as const).map((k) => (
-                <label key={k}>
-                  {t(k)}
-                  <input type="number" inputMode="numeric" min="0" max="40" value={plan[k]} onChange={(e) => set({ [k]: e.target.value })} />
-                </label>
-              ))}
+            <div className="formgrid">
+              <section className="card">
+                <div className="grid3">
+                  {(['people', 'children', 'needHelp'] as const).map((k) => (
+                    <label key={k}>
+                      {t(k)}
+                      <input type="number" inputMode="numeric" min="0" max="40" value={plan[k]} onChange={(e) => set({ [k]: e.target.value })} />
+                    </label>
+                  ))}
+                </div>
+                {(['whoChildren', 'whoHelp', 'whoPapers'] as const).map((k) => (
+                  <label key={k}>
+                    {t(k)}
+                    <input type="text" maxLength={40} placeholder={t('nameHint')} value={plan[k]} onChange={(e) => set({ [k]: e.target.value })} />
+                  </label>
+                ))}
+              </section>
+              <div>
+                <section className="card">
+                  <label>
+                    {t('contact')}
+                    <input type="text" maxLength={40} placeholder={t('nameHint')} value={plan.contact} onChange={(e) => set({ contact: e.target.value })} />
+                  </label>
+                  <label>
+                    {t('phone')}
+                    <input type="tel" inputMode="tel" maxLength={20} value={plan.phone} onChange={(e) => set({ phone: e.target.value })} />
+                  </label>
+                </section>
+                <fieldset className="card">
+                  <legend>{t('bag')}</legend>
+                  {plan.bag.map((on, i) => (
+                    <label key={i} className="check">
+                      <input type="checkbox" checked={on} onChange={() => set({ bag: plan.bag.map((b, j) => (j === i ? !b : b)) })} />
+                      {t(`bag${i + 1}` as Key)}
+                    </label>
+                  ))}
+                </fieldset>
+              </div>
             </div>
-            {(['whoChildren', 'whoHelp', 'whoPapers'] as const).map((k) => (
-              <label key={k}>
-                {t(k)}
-                <input type="text" maxLength={40} placeholder={t('nameHint')} value={plan[k]} onChange={(e) => set({ [k]: e.target.value })} />
-              </label>
-            ))}
-            <label>
-              {t('contact')}
-              <input type="text" maxLength={40} placeholder={t('nameHint')} value={plan.contact} onChange={(e) => set({ contact: e.target.value })} />
-            </label>
-            <label>
-              {t('phone')}
-              <input type="tel" inputMode="tel" maxLength={20} value={plan.phone} onChange={(e) => set({ phone: e.target.value })} />
-            </label>
-            <fieldset>
-              <legend>{t('bag')}</legend>
-              {plan.bag.map((on, i) => (
-                <label key={i} className="check">
-                  <input type="checkbox" checked={on} onChange={() => set({ bag: plan.bag.map((b, j) => (j === i ? !b : b)) })} />
-                  {t(`bag${i + 1}` as Key)}
-                </label>
-              ))}
-            </fieldset>
             <div className="row">
               <button type="button" className="btn" onClick={() => setStep('safe')}>
                 {t('back')}
@@ -370,79 +436,77 @@ export default function App() {
         )}
 
         {step === 'summary' && (
-          <>
-            <h2>{t('ourPlan')}</h2>
-            {listen(
-              [
-                `${t('goTo')} ${plan.safe?.name ?? t('notChosen')}.`,
-                `${t('leaveTitle')}:`,
-                ...[1, 2, 3, 4, 5].map((i) => t(`leave${i}` as Key) + '.'),
-                plan.whoChildren ? `${plan.whoChildren} ${t('takesChildren')}.` : '',
-                plan.whoHelp ? `${plan.whoHelp} ${t('helps')}.` : '',
-                plan.whoPapers ? `${plan.whoPapers} ${t('takesPapers')}.` : '',
-                plan.contact ? `${t('call')} ${plan.contact}.` : '',
-              ].join(' '),
-            )}
-            <section className="card go">
-              <span>{t('goTo')}</span>
-              <strong>{plan.safe?.name ?? t('notChosen')}</strong>
-              {plan.safe?.pos && <small>{t('walk', { m: plan.safe.minutes, d: round10(plan.safe.dist) })}</small>}
-            </section>
-            {risk && (
-              <p className="levels">
-                <span className={`chip risk-${risk.flood}`}>
-                  {t('flood')}: {t(risk.flood)}
-                </span>
-                <span className={`chip risk-${risk.slide}`}>
-                  {t('slide')}: {t(risk.slide)}
-                </span>
-              </p>
-            )}
-            <section className="card">
-              <h3>{t('leaveTitle')}</h3>
-              <ul className="list">
-                {[1, 2, 3, 4, 5].map((i) => (
-                  <li key={i}>{t(`leave${i}` as Key)}</li>
-                ))}
-              </ul>
-            </section>
-            {(plan.whoChildren || plan.whoHelp || plan.whoPapers || plan.contact) && (
-              <section className="card">
-                <h3>{t('roles')}</h3>
-                <ul className="list">
-                  {plan.whoChildren && (
-                    <li>
-                      <b>{plan.whoChildren}</b> {t('takesChildren')}
-                    </li>
-                  )}
-                  {plan.whoHelp && (
-                    <li>
-                      <b>{plan.whoHelp}</b> {t('helps')}
-                    </li>
-                  )}
-                  {plan.whoPapers && (
-                    <li>
-                      <b>{plan.whoPapers}</b> {t('takesPapers')}
-                    </li>
-                  )}
-                  {plan.contact && (
-                    <li>
-                      {t('call')} <b>{plan.contact}</b> {plan.phone}
-                    </li>
-                  )}
-                </ul>
-              </section>
-            )}
-            <section className="card">
-              <h3>{t('bag')}</h3>
-              <ul className="list bag">
-                {plan.bag.map((on, i) => (
-                  <li key={i} className={on ? 'ok' : ''}>
-                    {t(`bag${i + 1}` as Key)}
-                  </li>
-                ))}
-              </ul>
-            </section>
+          <div className="page">
+            <div className="titlebar">
+              <h2>{t('ourPlan')}</h2>
+              {listen(planSpeech)}
+            </div>
+            <div className="cards2">
+              <div>
+                <section className="card go">
+                  <span>{t('goTo')}</span>
+                  <strong>{plan.safe?.name ?? t('notChosen')}</strong>
+                  {plan.safe?.pos && <small>{t('walk', { m: plan.safe.minutes, d: round10(plan.safe.dist) })}</small>}
+                </section>
+                {risk && (
+                  <p className="levels">
+                    <span className={`chip risk-${risk.flood}`}>
+                      {t('flood')}: {t(risk.flood)}
+                    </span>
+                    <span className={`chip risk-${risk.slide}`}>
+                      {t('slide')}: {t(risk.slide)}
+                    </span>
+                  </p>
+                )}
+                <section className="card">
+                  <h3>{t('leaveTitle')}</h3>
+                  <ul className="list">
+                    {[1, 2, 3, 4, 5].map((i) => (
+                      <li key={i}>{t(`leave${i}` as Key)}</li>
+                    ))}
+                  </ul>
+                </section>
+              </div>
+              <div>
+                {(plan.whoChildren || plan.whoHelp || plan.whoPapers || plan.contact) && (
+                  <section className="card">
+                    <h3>{t('roles')}</h3>
+                    <ul className="list">
+                      {plan.whoChildren && (
+                        <li>
+                          <b>{plan.whoChildren}</b> {t('takesChildren')}
+                        </li>
+                      )}
+                      {plan.whoHelp && (
+                        <li>
+                          <b>{plan.whoHelp}</b> {t('helps')}
+                        </li>
+                      )}
+                      {plan.whoPapers && (
+                        <li>
+                          <b>{plan.whoPapers}</b> {t('takesPapers')}
+                        </li>
+                      )}
+                      {plan.contact && (
+                        <li>
+                          {t('call')} <b>{plan.contact}</b> {plan.phone}
+                        </li>
+                      )}
+                    </ul>
+                  </section>
+                )}
+                <section className="card">
+                  <h3>{t('bag')}</h3>
+                  <ul className="list bag">
+                    {plan.bag.map((on, i) => (
+                      <li key={i} className={on ? 'ok' : ''}>
+                        {t(`bag${i + 1}` as Key)}
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              </div>
+            </div>
             <p className="caution">
               <Icon d={ICONS.alert} />
               {t('caution')}
@@ -458,27 +522,26 @@ export default function App() {
             <button className="link noprint" onClick={erase} onBlur={() => setEraseArmed(false)}>
               {eraseArmed ? t('eraseSure') : t('erase')}
             </button>
-          </>
+          </div>
         )}
       </main>
 
       <footer className="noprint">
-        <p className="by">{t('byCerc')}</p>
-        <p>{t('private')}</p>
-        <p>{t('sources')}</p>
+        <div className="foot-in">
+          <p className="by">{t('byCerc')}</p>
+          <p>{t('private')}</p>
+          <p>{t('sources')}</p>
+        </div>
       </footer>
 
       {step !== 'welcome' && (
         <nav className="tabs noprint" aria-label={t('stepPlan')}>
-          {tabs.map((s) => {
-            const on = s.id === step || (s.id === 'plan' && step === 'summary');
-            return (
-              <button key={s.id} className={on ? 'on' : ''} disabled={s.id !== 'home' && !plan.home} aria-current={on ? 'step' : undefined} onClick={() => setStep(s.id === 'plan' && plan.saved ? 'summary' : s.id)}>
-                <Icon d={ICONS[s.icon]} />
-                {t(s.label)}
-              </button>
-            );
-          })}
+          {tabs.map((s) => (
+            <button key={s.id} className={isOn(s.id) ? 'on' : ''} disabled={s.id !== 'home' && !plan.home} aria-current={isOn(s.id) ? 'step' : undefined} onClick={() => go(s.id)}>
+              <Icon d={ICONS[s.icon]} />
+              {t(s.label)}
+            </button>
+          ))}
         </nav>
       )}
     </div>

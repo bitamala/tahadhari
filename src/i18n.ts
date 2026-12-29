@@ -234,6 +234,12 @@ const T = {
   listen: { en: 'Listen', fr: 'Écouter', sw: 'Sikiliza', ln: 'Yoká' },
   stopListen: { en: 'Stop', fr: 'Arrêter', sw: 'Simamisha', ln: 'Telemisá' },
   byCerc: { en: 'An application by CERC', fr: 'Une application de CERC', sw: 'Programu ya CERC', ln: 'Aplikasyo ya CERC' },
+  eyebrow: {
+    en: 'Uvira · Floods and landslides',
+    fr: 'Uvira · Inondations et glissements de terrain',
+    sw: 'Uvira · Mafuriko na maporomoko ya udongo',
+    ln: 'Uvira · Mpela mpe bokwei ya mabele',
+  },
   language: { en: 'Language', fr: 'Langue', sw: 'Lugha', ln: 'Lokota' },
 } satisfies Record<string, Text>;
 

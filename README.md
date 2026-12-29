@@ -21,11 +21,12 @@ French, Lingala and English.
   map tiles already seen are kept on the phone by a service worker.
 - **A website, not an app to install.** It opens in any browser, on a phone or
   a computer.
-- **Built for a small phone.** Checked at 360 px wide: large touch targets, a
-  bottom tab bar, no sideways scrolling.
+- **One layout for computer and phone.** On a computer: navigation in the top
+  bar and two columns. On a phone (checked at 360 px wide): large touch
+  targets, a bottom tab bar, no sideways scrolling.
 - **Listen.** Where the phone has a voice for the chosen language, a button
   reads the risk and the plan aloud.
-- **CERC brand.** CERC colours, with Plus Jakarta Sans and Figtree (both under
+- **CERC brand.** The look of GovCheck's new interface and CERC colours, with Plus Jakarta Sans and Figtree (both under
   the SIL Open Font License), served from the app itself.
 - **Cautious wording.** The app never says a home is safe. The lowest level is
   "no sign on our map", with a note that water can come where no river is drawn.

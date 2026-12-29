@@ -9,6 +9,8 @@ import '@fontsource/plus-jakarta-sans/latin-ext-600.css';
 import '@fontsource/plus-jakarta-sans/latin-ext-700.css';
 import '@fontsource/plus-jakarta-sans/latin-ext-800.css';
 import '@fontsource/figtree/latin-700.css';
+import '@fontsource/figtree/latin-800.css';
+import '@fontsource/figtree/latin-ext-800.css';
 import '@fontsource/figtree/latin-ext-700.css';
 import 'leaflet/dist/leaflet.css';
 import './styles.css';

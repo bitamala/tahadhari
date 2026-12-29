@@ -43,12 +43,17 @@ French, Lingala and English.
   Congo numbers at most, fixed texts only. It stays off until the secrets
   `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` and `TWILIO_FROM` are set with
   `aws amplifygen3 var set <NAME> --secret`.
-- **Rain and wind forecast.** Three days for Uvira from Open-Meteo, with the
-  rain steps ClimateCheck uses (30 mm a day = watch, 50 = alert, 100 = very
-  high; wind steps are assumptions). A warning invites the family to reread
-  the plan and alert relatives. One fixed point is asked for the whole town,
-  so the house's position stays on the phone. The last forecast is kept for
-  offline use; one older than 12 hours is marked old and raises no warning.
+- **Climate block and forecast.** Rain, wind and temperature for the three
+  communes of Uvira (Kalundu, Kavimvira, Mulongwe): today and tomorrow on the
+  welcome screen, three days for the commune of the house on the risk screen
+  and the plan. First source: MET Norway, read by the app's server
+  (`/api/weather`, which names itself and keeps a copy for an hour, as MET
+  asks). Second source when the server does not answer: Open-Meteo. Rain
+  steps as on ClimateCheck (30 mm a day = watch, 50 = alert, 100 = very high;
+  wind steps are assumptions). Three fixed points are asked, so the house's
+  position stays on the phone. The last forecast is kept for offline use; one
+  older than 12 hours is marked old and raises no warning. Three buttons open
+  ClimateCheck: get the alerts, report a disaster, real-time data.
 - **Works without a network.** The app, its rivers, its elevation grid and the
   map tiles already seen are kept on the phone by a service worker.
 - **A website, not an app to install.** It opens in any browser, on a phone or

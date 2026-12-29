@@ -384,6 +384,7 @@ export default function App() {
                 {t('area')}
               </li>
             </ul>
+            <Forecast t={t} lang={lang} home={plan.home} view="town" />
             <section className="card howcard">
               <h2>{t('howTitle')}</h2>
               <ol className="how">
@@ -436,7 +437,7 @@ export default function App() {
               <h2>{t('riskTitle')}</h2>
               {listen(riskSpeech)}
             </div>
-            <Forecast t={t} lang={lang} />
+            <Forecast t={t} lang={lang} home={plan.home} view="home" />
             <div className="cards2">
               {levelBox('flood', risk.flood, [
                 risk.riverDist < 200 ? t('riverNear', { name: risk.riverName ?? t('unnamed'), d: round10(risk.riverDist) }) : t('noRiver'),
@@ -593,7 +594,7 @@ export default function App() {
               <h2>{t('ourPlan')}</h2>
               {listen(planSpeech)}
             </div>
-            <Forecast t={t} lang={lang} onAlert={() => document.querySelector('.alert')?.scrollIntoView({ behavior: 'smooth' })} />
+            <Forecast t={t} lang={lang} home={plan.home} view="home" onAlert={() => document.querySelector('.alert')?.scrollIntoView({ behavior: 'smooth' })} />
             <div className="cards2">
               <div>
                 <section className="card go">
@@ -738,9 +739,6 @@ export default function App() {
               Taha<i>dhari</i>
             </span>
             <p>{t('tagline')}</p>
-            <a className="by" href="https://cerc.cd" target="_blank" rel="noreferrer">
-              {t('byCerc')}
-            </a>
           </div>
           <div>
             <h4>

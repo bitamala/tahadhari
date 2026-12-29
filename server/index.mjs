@@ -96,8 +96,57 @@ async function alert(req, res) {
   send(res, 200, { sent: results.filter(Boolean).length, failed: results.filter((ok) => !ok).length, left: DAILY - used.data.length - 1 });
 }
 
+// --- Weather: MET Norway (api.met.no), read here and not in the browser,
+// because MET asks every app to name itself and to keep a copy instead of
+// asking again. Three fixed points, one per commune of Uvira: nothing about
+// a family's house is sent.
+const PLACES = [
+  { name: 'Kalundu', lat: -3.43, lon: 29.14 },
+  { name: 'Kavimvira', lat: -3.35, lon: 29.148 },
+  { name: 'Mulongwe', lat: -3.395, lon: 29.138 },
+];
+const level = (rain, gust) => (rain >= 100 || gust >= 90 ? 3 : rain >= 50 || gust >= 70 ? 2 : rain >= 30 || gust >= 50 ? 1 : 0);
+let weatherCopy = null;
+
+async function metPlace(p) {
+  const r = await fetch(`https://api.met.no/weatherapi/locationforecast/2.0/complete?lat=${p.lat}&lon=${p.lon}`, {
+    headers: { 'user-agent': 'Tahadhari/1.0 https://github.com/cerccongo/tahadhari' },
+  });
+  if (!r.ok) throw new Error(`met.no ${r.status}`);
+  const days = new Map();
+  for (const e of (await r.json()).properties.timeseries) {
+    // Uvira is two hours ahead of UTC all year.
+    const date = new Date(Date.parse(e.time) + 2 * 3600 * 1000).toISOString().slice(0, 10);
+    const d = days.get(date) ?? { date, rain: 0, gust: 0, tmax: -99, tmin: 99 };
+    const now = e.data.instant.details;
+    d.rain += e.data.next_1_hours?.details?.precipitation_amount ?? e.data.next_6_hours?.details?.precipitation_amount ?? 0;
+    d.gust = Math.max(d.gust, (now.wind_speed_of_gust ?? now.wind_speed ?? 0) * 3.6);
+    d.tmax = Math.max(d.tmax, now.air_temperature ?? -99);
+    d.tmin = Math.min(d.tmin, now.air_temperature ?? 99);
+    days.set(date, d);
+  }
+  return {
+    ...p,
+    days: [...days.values()].slice(0, 4).map((d) => ({ date: d.date, rain: Math.round(d.rain * 10) / 10, gust: Math.round(d.gust), tmax: Math.round(d.tmax), tmin: Math.round(d.tmin), chance: null, level: level(d.rain, d.gust) })),
+  };
+}
+
+async function weather(res) {
+  if (!weatherCopy || Date.now() - weatherCopy.fetched > 3600 * 1000) {
+    try {
+      weatherCopy = { fetched: Date.now(), source: 'MET Norway', places: await Promise.all(PLACES.map(metPlace)) };
+    } catch (e) {
+      console.error('weather', String(e));
+      if (!weatherCopy) return send(res, 502, { error: 'weather' });
+    }
+  }
+  res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'public, max-age=1800' });
+  res.end(JSON.stringify(weatherCopy));
+}
+
 createServer((req, res) => {
   const path = new URL(req.url, 'http://x').pathname;
+  if (path === '/api/weather' && req.method === 'GET') return weather(res).catch((e) => (console.error(e), send(res, 500, { error: 'server' })));
   if (path === '/api/alert' && req.method === 'GET') return send(res, 200, { configured, daily: DAILY });
   if (path === '/api/alert' && req.method === 'POST') return alert(req, res).catch((e) => (console.error(e), send(res, 500, { error: 'server' })));
   send(res, 404, { error: 'not_found' });

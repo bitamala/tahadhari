@@ -19,6 +19,12 @@ French, Lingala and English.
   is kept in the browser's own storage and can be erased in two touches.
 - **Works without a network.** The app, its rivers, its elevation grid and the
   map tiles already seen are kept on the phone by a service worker.
+- **Built for a small phone.** Checked at 360 px wide: large touch targets, a
+  bottom tab bar, no sideways scrolling.
+- **Listen.** Where the phone has a voice for the chosen language, a button
+  reads the risk and the plan aloud.
+- **CERC brand.** CERC colours, with Plus Jakarta Sans and Figtree (both under
+  the SIL Open Font License), served from the app itself.
 - **Cautious wording.** The app never says a home is safe. The lowest level is
   "no sign on our map", with a note that water can come where no river is drawn.
 
@@ -45,7 +51,8 @@ its own place.
 - OpenStreetMap is incomplete in Uvira: some streams, drains and public places
   are missing, so some homes get places that are far away.
 - The Swahili and Lingala texts still need review by native speakers.
-- Spoken guidance is not built yet.
+- Spoken reading depends on the phone's own voices: few phones have a
+  Swahili voice and none has a Lingala one, so recorded audio is still needed.
 
 ## Run it
 
@@ -76,7 +83,7 @@ The install log is in [`docs/skill-install.log`](docs/skill-install.log).
 ## Data credits
 
 Map data © OpenStreetMap contributors (ODbL). Elevation: NASA SRTM through
-Open Topo Data.
+Open Topo Data. Fonts: Plus Jakarta Sans and Figtree (OFL).
 
 ## Licence
 

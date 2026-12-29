@@ -231,6 +231,9 @@ const T = {
     sw: 'Data ya ramani © wachangiaji wa OpenStreetMap. Mwinuko: NASA SRTM kupitia Open Topo Data.',
     ln: 'Makambo ya karte © basungi ya OpenStreetMap. Bosanda: NASA SRTM na nzela ya Open Topo Data.',
   },
+  listen: { en: 'Listen', fr: 'Écouter', sw: 'Sikiliza', ln: 'Yoká' },
+  stopListen: { en: 'Stop', fr: 'Arrêter', sw: 'Simamisha', ln: 'Telemisá' },
+  byCerc: { en: 'An application by CERC', fr: 'Une application de CERC', sw: 'Programu ya CERC', ln: 'Aplikasyo ya CERC' },
   language: { en: 'Language', fr: 'Langue', sw: 'Lugha', ln: 'Lokota' },
 } satisfies Record<string, Text>;
 

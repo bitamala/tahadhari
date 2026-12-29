@@ -35,8 +35,8 @@ export default function MapView({ home, target, onPick, label }: Props) {
       maxZoom: 19,
     }).addTo(m);
     // Rivers and the lake shore are drawn from the app's own data, so they show even without tiles.
-    for (const w of waterways) L.polyline(w.line, { color: '#1f7a8c', weight: w.kind === 'river' ? 4 : 2.5, opacity: 0.85 }).addTo(m);
-    for (const l of shore) L.polyline(l, { color: '#1f7a8c', weight: 3, opacity: 0.6, dashArray: '6 6' }).addTo(m);
+    for (const w of waterways) L.polyline(w.line, { color: '#2f8fae', weight: w.kind === 'river' ? 4 : 2.5, opacity: 0.85 }).addTo(m);
+    for (const l of shore) L.polyline(l, { color: '#2f8fae', weight: 3, opacity: 0.6, dashArray: '6 6' }).addTo(m);
     layer.current = L.layerGroup().addTo(m);
     m.on('click', (e) => pick.current?.([e.latlng.lat, e.latlng.lng]));
     map.current = m;
@@ -57,7 +57,7 @@ export default function MapView({ home, target, onPick, label }: Props) {
     if (target) {
       L.marker(target, { icon: dot('pin-safe'), keyboard: false }).addTo(g);
       if (home) {
-        L.polyline([home, target], { color: '#0f3d4c', weight: 3, dashArray: '4 8' }).addTo(g);
+        L.polyline([home, target], { color: '#3B3A5E', weight: 3, dashArray: '4 8' }).addTo(g);
         m.fitBounds(L.latLngBounds([home, target]).pad(0.35), { maxZoom: 17 });
       }
     } else if (home) {

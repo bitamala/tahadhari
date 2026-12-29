@@ -12,13 +12,13 @@ export default defineConfig({
         name: 'Tahadhari',
         short_name: 'Tahadhari',
         description: 'Household flood and landslide readiness',
-        theme_color: '#0f3d4c',
-        background_color: '#f6f3ec',
+        theme_color: '#3B3A5E',
+        background_color: '#EFEDE5',
         display: 'standalone',
         icons: [{ src: 'icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' }],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,json}'],
+        globPatterns: ['**/*.{js,css,html,svg,json,woff2}'],
         runtimeCaching: [
           {
             // Map tiles the family has already seen stay available without a network.

@@ -58,6 +58,11 @@ const ICONS = {
   signal: 'M4 18h.01M8 18v-3M12 18v-6M16 18v-9M20 18V6',
   pin: 'M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21ZM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z',
   alert: 'M12 4 3 20h18ZM12 10v4M12 17h.01',
+  house: 'M4 11 12 4l8 7v9H4ZM10 20v-6h4v6',
+  flag: 'M6 21V4M6 5h11l-2 4 2 4H6',
+  list: 'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01',
+  speaker: 'M4 10v4h4l5 4V6L8 10ZM16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11',
+  stop: 'M7 7h10v10H7Z',
 };
 
 const kindKey = (kind: string): Key =>
@@ -72,6 +77,16 @@ export default function App() {
   const [note, setNote] = useState<Key | null>(null);
   const [eraseArmed, setEraseArmed] = useState(false);
   const t = useMemo(() => translator(lang), [lang]);
+  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
+  const [speaking, setSpeaking] = useState(false);
+  useEffect(() => {
+    if (!('speechSynthesis' in window)) return;
+    const read = () => setVoices(speechSynthesis.getVoices());
+    read();
+    speechSynthesis.addEventListener('voiceschanged', read);
+    return () => speechSynthesis.removeEventListener('voiceschanged', read);
+  }, []);
+  const voice = useMemo(() => voices.find((v) => v.lang.toLowerCase().startsWith(lang)) ?? null, [voices, lang]);
 
   useEffect(() => {
     localStorage.setItem('tahadhari.lang', lang);
@@ -82,7 +97,9 @@ export default function App() {
   }, [plan]);
   useEffect(() => {
     window.scrollTo(0, 0);
-  }, [step]);
+    if ('speechSynthesis' in window) speechSynthesis.cancel();
+    setSpeaking(false);
+  }, [step, lang]);
 
   const set = (patch: Partial<Plan>) => setPlan((p) => ({ ...p, ...patch }));
   const risk = useMemo(() => (plan.home ? assess(plan.home) : null), [plan.home]);
@@ -122,20 +139,43 @@ export default function App() {
     </section>
   );
 
-  const steps: { id: Step; label: Key }[] = [
-    { id: 'home', label: 'stepHome' },
-    { id: 'risk', label: 'stepRisk' },
-    { id: 'safe', label: 'stepSafe' },
-    { id: 'plan', label: 'stepPlan' },
+  const tabs: { id: Step; label: Key; icon: keyof typeof ICONS }[] = [
+    { id: 'home', label: 'stepHome', icon: 'house' },
+    { id: 'risk', label: 'stepRisk', icon: 'alert' },
+    { id: 'safe', label: 'stepSafe', icon: 'flag' },
+    { id: 'plan', label: 'stepPlan', icon: 'list' },
   ];
-  const stepIndex = steps.findIndex((s) => s.id === step);
+
+  // Spoken reading, when this phone has a voice for the chosen language.
+  const speakText = (text: string) => {
+    if (speaking) {
+      speechSynthesis.cancel();
+      return setSpeaking(false);
+    }
+    const u = new SpeechSynthesisUtterance(text);
+    u.voice = voice;
+    u.lang = voice!.lang;
+    u.rate = 0.9;
+    u.onend = u.onerror = () => setSpeaking(false);
+    setSpeaking(true);
+    speechSynthesis.speak(u);
+  };
+  const listen = (text: string) =>
+    voice && (
+      <button className="listen noprint" onClick={() => speakText(text)}>
+        <Icon d={speaking ? ICONS.stop : ICONS.speaker} />
+        {speaking ? t('stopListen') : t('listen')}
+      </button>
+    );
 
   return (
     <div className="app">
       <header className="top">
         <button className="brand" onClick={() => setStep(plan.saved ? 'summary' : 'welcome')}>
-          <img src="/icon.svg" alt="" width="30" height="30" />
-          <span>Tahadhari</span>
+          <img src="/icon.svg" alt="" width="34" height="34" />
+          <span className="wordmark">
+            Taha<i>dhari</i>
+          </span>
         </button>
         <label className="lang">
           <span className="sr">{t('language')}</span>
@@ -148,17 +188,6 @@ export default function App() {
           </select>
         </label>
       </header>
-
-      {stepIndex >= 0 && (
-        <ol className="steps" aria-label="progress">
-          {steps.map((s, i) => (
-            <li key={s.id} className={i === stepIndex ? 'on' : i < stepIndex ? 'done' : ''}>
-              <span>{i + 1}</span>
-              {t(s.label)}
-            </li>
-          ))}
-        </ol>
-      )}
 
       <main>
         {step === 'welcome' && (
@@ -212,6 +241,15 @@ export default function App() {
         {step === 'risk' && risk && (
           <>
             <h2>{t('riskTitle')}</h2>
+            {listen(
+              [
+                `${t('flood')}: ${t(risk.flood)}.`,
+                risk.riverDist < 200 ? t('riverNear', { name: risk.riverName ?? t('unnamed'), d: round10(risk.riverDist) }) : t('noRiver'),
+                risk.lakeDist < 400 ? t('lakeNear', { d: round10(risk.lakeDist) }) : '',
+                `${t('slide')}: ${t(risk.slide)}.`,
+                t('caution'),
+              ].join(' '),
+            )}
             {levelBox(
               'flood',
               risk.flood,
@@ -334,6 +372,17 @@ export default function App() {
         {step === 'summary' && (
           <>
             <h2>{t('ourPlan')}</h2>
+            {listen(
+              [
+                `${t('goTo')} ${plan.safe?.name ?? t('notChosen')}.`,
+                `${t('leaveTitle')}:`,
+                ...[1, 2, 3, 4, 5].map((i) => t(`leave${i}` as Key) + '.'),
+                plan.whoChildren ? `${plan.whoChildren} ${t('takesChildren')}.` : '',
+                plan.whoHelp ? `${plan.whoHelp} ${t('helps')}.` : '',
+                plan.whoPapers ? `${plan.whoPapers} ${t('takesPapers')}.` : '',
+                plan.contact ? `${t('call')} ${plan.contact}.` : '',
+              ].join(' '),
+            )}
             <section className="card go">
               <span>{t('goTo')}</span>
               <strong>{plan.safe?.name ?? t('notChosen')}</strong>
@@ -414,9 +463,24 @@ export default function App() {
       </main>
 
       <footer className="noprint">
+        <p className="by">{t('byCerc')}</p>
         <p>{t('private')}</p>
         <p>{t('sources')}</p>
       </footer>
+
+      {step !== 'welcome' && (
+        <nav className="tabs noprint" aria-label={t('stepPlan')}>
+          {tabs.map((s) => {
+            const on = s.id === step || (s.id === 'plan' && step === 'summary');
+            return (
+              <button key={s.id} className={on ? 'on' : ''} disabled={s.id !== 'home' && !plan.home} aria-current={on ? 'step' : undefined} onClick={() => setStep(s.id === 'plan' && plan.saved ? 'summary' : s.id)}>
+                <Icon d={ICONS[s.icon]} />
+                {t(s.label)}
+              </button>
+            );
+          })}
+        </nav>
+      )}
     </div>
   );
 }

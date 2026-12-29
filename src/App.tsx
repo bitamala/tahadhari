@@ -171,7 +171,7 @@ export default function App() {
     setNote(null);
     set({ home: p, safe: null });
   };
-  // Like the CERC apps: the position is asked by itself when the map opens.
+  // The position is asked by itself when the map opens.
   // A home already chosen is never replaced by an automatic answer.
   const locate = (auto = false) => {
     if (!navigator.geolocation) return auto ? undefined : setNote('locFailed');
@@ -780,7 +780,7 @@ export default function App() {
             </a>
           </div>
         </div>
-        <p className="foot-end">© 2026 CERC · {t('area')}</p>
+        <p className="foot-end">© 2026 Tahadhari · {t('area')}</p>
       </footer>
 
       {step !== 'welcome' && (

@@ -473,10 +473,10 @@ const T = {
   },
   smsThrough: { en: 'Send by Tahadhari SMS ({n})', fr: 'Envoyer par SMS Tahadhari ({n})', sw: 'Tuma kwa SMS ya Tahadhari ({n})', ln: 'Tindá na SMS ya Tahadhari ({n})' },
   smsThroughHint: {
-    en: 'Free for you, sent by CERC. 3 alerts a day at most, DR Congo numbers only. Needs the Internet.',
-    fr: 'Gratuit pour vous, envoyé par CERC. 3 alertes par jour au maximum, numéros de RDC seulement. Demande Internet.',
-    sw: 'Bila malipo kwako, inatumwa na CERC. Tahadhari 3 kwa siku tu, namba za DRC pekee. Inahitaji mtandao.',
-    ln: 'Ofele mpo na yo, etindami na CERC. Bikebisi 3 na mokolo, kaka nimero ya RDC. Esengeli Internet.',
+    en: 'Free for you, sent by Tahadhari. 3 alerts a day at most, DR Congo numbers only. Needs the Internet.',
+    fr: 'Gratuit pour vous, envoyé par Tahadhari. 3 alertes par jour au maximum, numéros de RDC seulement. Demande Internet.',
+    sw: 'Bila malipo kwako, inatumwa na Tahadhari. Tahadhari 3 kwa siku tu, namba za DRC pekee. Inahitaji mtandao.',
+    ln: 'Ofele mpo na yo, etindami na Tahadhari. Bikebisi 3 na mokolo, kaka nimero ya RDC. Esengeli Internet.',
   },
   smsSent: {
     en: 'SMS sent: {n}. Not sent: {f}. Alerts left today: {l}.',
@@ -495,10 +495,10 @@ const T = {
   ccReport: { en: 'Report a disaster', fr: 'Signaler une catastrophe', sw: 'Ripoti janga', ln: 'Yebisa likama' },
   ccLive: { en: 'Real-time data', fr: 'Données en temps réel', sw: 'Data za moja kwa moja', ln: 'Basango ya sikoyo' },
   ccNote: {
-    en: 'These three buttons open ClimateCheck, the CERC alert service. They need the Internet.',
-    fr: "Ces trois boutons ouvrent ClimateCheck, le service d'alerte de CERC. Ils demandent Internet.",
-    sw: 'Vitufe hivi vitatu vinafungua ClimateCheck, huduma ya tahadhari ya CERC. Vinahitaji mtandao.',
-    ln: 'Ba bouton oyo misato efungolaka ClimateCheck, mosala ya bikebisi ya CERC. Esengeli Internet.',
+    en: 'These three buttons open ClimateCheck, a flood alert service. They need the Internet.',
+    fr: "Ces trois boutons ouvrent ClimateCheck, un service d'alerte aux inondations. Ils demandent Internet.",
+    sw: 'Vitufe hivi vitatu vinafungua ClimateCheck, huduma ya tahadhari ya mafuriko. Vinahitaji mtandao.',
+    ln: 'Ba bouton oyo misato efungolaka ClimateCheck, mosala ya bikebisi ya mpela. Esengeli Internet.',
   },
   fcWeek: {
     en: 'Seven days. The further the day, the less sure the forecast.',

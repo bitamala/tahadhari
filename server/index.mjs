@@ -1,7 +1,7 @@
 // Tahadhari's small server: sends an alert by SMS through Twilio for a
 // signed-in account. Everything else in the app is static.
 //
-// Guards, because the sender is paid for by CERC and open to the public:
+// Guards, because the sender is paid for by the project and open to the public:
 // - only a signed-in account may send (its session is checked by the backend);
 // - at most 3 alerts per account in 24 hours, at most 5 numbers per alert;
 // - DR Congo numbers only;

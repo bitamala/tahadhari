@@ -39,7 +39,7 @@ French, Lingala and English.
   touching the map. The position never leaves the phone.
 - **SMS through Tahadhari (optional).** For a signed-in account, a small
   server (`server/index.mjs`, Amplify Node.js adapter, `/api/alert`) can send
-  the alert through Twilio at CERC's cost: 3 alerts a day per account, 5 DR
+  the alert through Twilio at the project's cost: 3 alerts a day per account, 5 DR
   Congo numbers at most, fixed texts only. It stays off until the secrets
   `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` and `TWILIO_FROM` are set with
   `aws amplifygen3 var set <NAME> --secret`.
@@ -63,7 +63,7 @@ French, Lingala and English.
   targets, a bottom tab bar, no sideways scrolling.
 - **Listen.** Where the phone has a voice for the chosen language, a button
   reads the risk and the plan aloud.
-- **CERC brand.** The look of GovCheck's new interface and CERC colours, with Plus Jakarta Sans and Figtree (both under
+- **Look.** White rounded cards, pill buttons, marine and amber colours, with Plus Jakarta Sans and Figtree (both under
   the SIL Open Font License), served from the app itself.
 - **Cautious wording.** The app never says a home is safe. The lowest level is
   "no sign on our map", with a note that water can come where no river is drawn.

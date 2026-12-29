@@ -1,15 +1,82 @@
 # Tahadhari
 
 *Tahadhari* is Swahili for "warning". It helps one household in a flood-prone
-neighbourhood prepare before the rains: the risk for their home, a family
-plan, and the nearest safe point, spoken in Swahili, Lingala or French.
+neighbourhood prepare before the rains, in three steps:
 
-Status: work in progress. The app is being built on AWS Amplify with the
-`aws-amplify` skill of the Agent Toolkit for AWS.
+1. **The risk for this home.** The family touches the map where its home is and
+   sees a cautious flood and landslide level, with the reasons.
+2. **Where to go.** The nearest public places on higher or drier ground, with
+   the walking time, and a warning when the straight way crosses a river.
+3. **A family plan.** Who takes the children, who takes the papers, whom to
+   call, what is in the bag by the door, and the signs that mean "leave now".
 
-## Proof of the Amplify skill
+The first version covers the town of Uvira (South Kivu, DR Congo), in Swahili,
+French, Lingala and English.
 
-The install log of the skill is in [`docs/skill-install.log`](docs/skill-install.log).
+## Design choices
+
+- **Nothing leaves the phone.** No account, no server, no analytics. The plan
+  is kept in the browser's own storage and can be erased in two touches.
+- **Works without a network.** The app, its rivers, its elevation grid and the
+  map tiles already seen are kept on the phone by a service worker.
+- **Cautious wording.** The app never says a home is safe. The lowest level is
+  "no sign on our map", with a note that water can come where no river is drawn.
+
+## How the risk is estimated
+
+All of it is computed on the phone from open data shipped with the app:
+
+| Sign | Source | First-version rule |
+|---|---|---|
+| Distance to a river or stream | OpenStreetMap waterways | high under 60 m, medium under 200 m |
+| Distance to Lake Tanganyika | OpenStreetMap lake outline | high under 150 m, medium under 400 m |
+| Slope of the ground | NASA SRTM (about 90 m) through Open Topo Data | high from 20°, medium from 10° or under a steep slope |
+
+These thresholds are working assumptions. They have not yet been calibrated
+against past floods in Uvira, and the elevation data is coarse.
+
+Places to go are public places from OpenStreetMap (mostly schools) that stand
+at least 100 m from any mapped stream, 400 m from the lake and off steep
+ground. **None has been checked on the ground yet.** The family can also write
+its own place.
+
+## Known limits of this version
+
+- OpenStreetMap is incomplete in Uvira: some streams, drains and public places
+  are missing, so some homes get places that are far away.
+- The Swahili and Lingala texts still need review by native speakers.
+- Spoken guidance is not built yet.
+
+## Run it
+
+```bash
+npm ci
+npm run dev      # local development
+npm run build    # production build in dist/
+npm run data     # rebuild the open data for Uvira (slow: rate-limited APIs)
+```
+
+Requires Node.js 22 or later.
+
+## Deployment
+
+The app is a static site for AWS Amplify (Gen 3); `amplify.jsonc` holds the
+build settings. With AWS credentials:
+
+```bash
+aws amplifygen3 create --name tahadhari
+aws amplifygen3 deploy
+```
+
+## Built with the Amplify skill
+
+Tahadhari is built with the `aws-amplify` skill of the Agent Toolkit for AWS.
+The install log is in [`docs/skill-install.log`](docs/skill-install.log).
+
+## Data credits
+
+Map data © OpenStreetMap contributors (ODbL). Elevation: NASA SRTM through
+Open Topo Data.
 
 ## Licence
 

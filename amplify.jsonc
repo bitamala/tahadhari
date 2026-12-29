@@ -1,0 +1,10 @@
+{
+  // Amplify Gen 3 app settings. Tahadhari is a static site: nothing runs on a server.
+  "name": "tahadhari",
+  "deploy": {
+    "install": "npm ci",
+    "build": "npm run build",
+    "output_directory": "dist"
+  },
+  "spa_fallback": "/index.html"
+}

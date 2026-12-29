@@ -37,6 +37,12 @@ French, Lingala and English.
 - **Automatic location.** When the map opens, the browser asks for the
   position by itself and places the house; the person can always correct it by
   touching the map. The position never leaves the phone.
+- **SMS through Tahadhari (optional).** For a signed-in account, a small
+  server (`server/index.mjs`, Amplify Node.js adapter, `/api/alert`) can send
+  the alert through Twilio at CERC's cost: 3 alerts a day per account, 5 DR
+  Congo numbers at most, fixed texts only. It stays off until the secrets
+  `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` and `TWILIO_FROM` are set with
+  `aws amplifygen3 var set <NAME> --secret`.
 - **Rain and wind forecast.** Three days for Uvira from Open-Meteo, with the
   rain steps ClimateCheck uses (30 mm a day = watch, 50 = alert, 100 = very
   high; wind steps are assumptions). A warning invites the family to reread

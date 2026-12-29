@@ -100,7 +100,8 @@ const CLEAR_RIVER = 100; // metres
 const CLEAR_SLOPE = 15; // degrees
 const seen = new Set<string>();
 const candidates = (placeData.points as { name: string; kind: string; lat: number; lon: number }[])
-  .map((p) => ({ ...p, pos: [p.lat, p.lon] as LatLon }))
+  // OpenStreetMap names sometimes start with a small letter.
+  .map((p) => ({ ...p, name: p.name.charAt(0).toUpperCase() + p.name.slice(1), pos: [p.lat, p.lon] as LatLon }))
   .filter((p) => {
     // The same school is often mapped twice (primary and secondary on one plot).
     const key = `${p.name.toLowerCase()}|${p.lat.toFixed(3)}|${p.lon.toFixed(3)}`;

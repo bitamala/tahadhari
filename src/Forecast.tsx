@@ -7,8 +7,9 @@ interface Props {
   t: (key: Key, vars?: Record<string, string | number>) => string;
   lang: Lang;
   home: LatLon | null;
-  /** "town": the three communes, today and tomorrow. "home": three days for the commune of the house. */
-  view: 'town' | 'home';
+  /** "town": the three communes, today and tomorrow. "home": seven days for the commune of the house,
+   *  with a warning above when heavy rain or wind is expected. "warn": that warning alone. "week": the seven days alone. */
+  view: 'town' | 'home' | 'warn' | 'week';
   /** Opens the screen where the family can be alerted. */
   onAlert?: () => void;
 }
@@ -105,6 +106,18 @@ export default function Forecast({ t, lang, home, view, onAlert }: Props) {
   // days are shown but are too uncertain to raise a warning.
   const worst = old ? undefined : [...days.slice(0, 3)].sort((a, b) => b.level - a.level)[0];
 
+  const warning = worst && worst.level > 0 && view !== 'week' && (
+    <div className={`fcwarn l${worst.level}`} role="status">
+      <strong>{t(worst.level === 1 ? 'fcWarn1' : 'fcWarn2', { day: name(worst.date, days.indexOf(worst)) })}</strong>
+      {onAlert && (
+        <button type="button" className="btn small" onClick={onAlert}>
+          {t('fcAlertFamily')}
+        </button>
+      )}
+    </div>
+  );
+  if (view === 'warn') return warning || null;
+
   return (
     <section className="card forecast">
       <h3 className="sec">
@@ -115,16 +128,7 @@ export default function Forecast({ t, lang, home, view, onAlert }: Props) {
         <p className="hint">{busy ? t('accBusy') : t('fcNone')}</p>
       ) : (
         <>
-          {worst && worst.level > 0 && (
-            <div className={`fcwarn l${worst.level}`} role="status">
-              <strong>{t(worst.level === 1 ? 'fcWarn1' : 'fcWarn2', { day: name(worst.date, days.indexOf(worst)) })}</strong>
-              {onAlert && (
-                <button type="button" className="btn small" onClick={onAlert}>
-                  {t('fcAlertFamily')}
-                </button>
-              )}
-            </div>
-          )}
+          {warning}
           <ul className="fcdays">
             {days.map((d, i) => (
               <li key={d.date}>

@@ -78,7 +78,9 @@ p { line-height: 1.55; margin: 0 0 12px; overflow-wrap: anywhere; }
 .btn { font-size: 1rem; font-weight: 700; min-height: 52px; padding: 12px 20px; border-radius: 999px; border: 1.5px solid var(--marine); background: #fff; color: var(--marine); cursor: pointer; line-height: 1.2; }
 .btn.primary { background: var(--amber); border-color: var(--amber); color: #2c2b47; }
 .btn.small { min-height: 46px; padding: 8px 16px; flex: none; font-weight: 600; font-size: 0.9rem; }
-.btn:disabled { opacity: 0.45; cursor: default; }
+.btn:disabled { cursor: default; background: #ecebf3; border-color: #ecebf3; color: #8f8ea6; }
+/* The summary's warning stands alone above the plan. */
+.page > .fcwarn { margin-bottom: 16px; }
 .btn:focus-visible, select:focus-visible, input:focus-visible, .link:focus-visible, .listen:focus-visible, .tabs button:focus-visible, .nav button:focus-visible, .brand:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
 .row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; margin: 16px 0; }
 .link { background: none; border: 0; color: var(--high); font: inherit; text-decoration: underline; padding: 12px 0; min-height: 44px; cursor: pointer; }
@@ -89,6 +91,8 @@ p { line-height: 1.55; margin: 0 0 12px; overflow-wrap: anywhere; }
 /* Map */
 .map { height: 44dvh; min-height: 260px; border-radius: 24px; border: 1px solid var(--line); box-shadow: var(--shadow); overflow: hidden; z-index: 0; }
 .leaflet-container { font-family: inherit; }
+/* Keep the map credit clear of the rounded corner. */
+.leaflet-container .leaflet-control-attribution { margin-right: 14px; border-radius: 8px 8px 0 0; }
 .pin { border-radius: 50%; border: 3px solid #fff; box-shadow: 0 1px 6px rgba(0, 0, 0, 0.45); }
 .pin-home { background: var(--orange); }
 .pin-safe { background: var(--none); }

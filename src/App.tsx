@@ -137,6 +137,8 @@ export default function App() {
   }, [step, papersVersion]);
   const [alertKind, setAlertKind] = useState<'leaving' | 'arrived'>('leaving');
   const t = useMemo(() => translator(lang), [lang]);
+  // French puts a space before a colon.
+  const colon = lang === 'fr' ? ' : ' : ': ';
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
   const [speaking, setSpeaking] = useState(false);
   useEffect(() => {
@@ -288,16 +290,16 @@ export default function App() {
   const stepIdx = tabs.findIndex((s) => isOn(s.id));
   const riskSpeech = risk
     ? [
-        `${t('flood')}: ${t(risk.flood)}.`,
+        `${t('flood')}${colon}${t(risk.flood)}.`,
         risk.riverDist < 200 ? t('riverNear', { name: risk.riverName ?? t('unnamed'), d: round10(risk.riverDist) }) : t('noRiver'),
         risk.lakeDist < 400 ? t('lakeNear', { d: round10(risk.lakeDist) }) : '',
-        `${t('slide')}: ${t(risk.slide)}.`,
+        `${t('slide')}${colon}${t(risk.slide)}.`,
         t('caution'),
       ].join(' ')
     : '';
   const planSpeech = [
     `${t('goTo')} ${plan.safe?.name ?? t('notChosen')}.`,
-    `${t('leaveTitle')}:`,
+    `${t('leaveTitle')}${colon.trimEnd()}`,
     ...[1, 2, 3, 4, 5].map((i) => t(`leave${i}` as Key) + '.'),
     plan.whoChildren ? `${plan.whoChildren} ${t('takesChildren')}.` : '',
     plan.whoHelp ? `${plan.whoHelp} ${t('helps')}.` : '',
@@ -549,7 +551,7 @@ export default function App() {
               <section className="card">
                 <h3 className="sec">
                   <Icon d={ICONS.people} />
-                  {t('stepHome')}
+                  {t('household')}
                 </h3>
                 {(['people', 'children', 'needHelp'] as const).map((k) => (
                   <Stepper key={k} label={t(k)} value={plan[k]} onChange={(v) => set({ [k]: v })} />
@@ -615,7 +617,7 @@ export default function App() {
               <h2>{t('ourPlan')}</h2>
               {listen(planSpeech)}
             </div>
-            <Forecast t={t} lang={lang} home={plan.home} view="home" onAlert={() => document.querySelector('.alert')?.scrollIntoView({ behavior: 'smooth' })} />
+            <Forecast t={t} lang={lang} home={plan.home} view="warn" onAlert={() => document.querySelector('.alert')?.scrollIntoView({ behavior: 'smooth' })} />
             <div className="cards2">
               <div>
                 <section className="card go">
@@ -627,10 +629,14 @@ export default function App() {
                 {risk && (
                   <p className="levels">
                     <span className={`chip risk-${risk.flood}`}>
-                      {t('flood')}: {t(risk.flood)}
+                      {t('flood')}
+                      {colon}
+                      {t(risk.flood)}
                     </span>
                     <span className={`chip risk-${risk.slide}`}>
-                      {t('slide')}: {t(risk.slide)}
+                      {t('slide')}
+                      {colon}
+                      {t(risk.slide)}
                     </span>
                   </p>
                 )}
@@ -734,6 +740,7 @@ export default function App() {
               )}
             </section>
             <Papers t={t} editable={false} version={papersVersion} />
+            <Forecast t={t} lang={lang} home={plan.home} view="week" />
             <p className="caution">
               <Icon d={ICONS.alert} />
               {t('caution')}

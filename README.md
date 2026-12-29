@@ -31,9 +31,9 @@ French, Lingala and English.
 - **Alert relatives and friends.** The plan holds up to 5 phone numbers. One
   button opens the phone's own SMS app with a ready message ("we are leaving
   for …" or "we have arrived at …") addressed to all of them; WhatsApp and the
-  phone's share menu are offered too. The app has no SMS gateway: the message
-  goes from the person's own phone, so it works without the Internet and
-  costs nothing to run.
+  phone's share menu are offered too. This way needs no SMS gateway: the
+  message goes from the person's own phone, so it works without the Internet
+  and costs nothing to run.
 - **Automatic location.** When the map opens, the browser asks for the
   position by itself and places the house; the person can always correct it by
   touching the map. The position never leaves the phone.
